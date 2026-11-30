@@ -1,5 +1,5 @@
 local addonName, FC = ...
-FC.version = "0.10.18"
+FC.version = "0.10.25"
 FC.buffThanksDiagnostics = {}
 function FC:BuffThanksNote(message)
     local entries = self.buffThanksDiagnostics
@@ -130,6 +130,8 @@ function FC:SelectThanksCharacter(root, shared, scope)
         messages.thanksTemplates = self:GetDefaultThanksTemplates()
         messages.thanksTemplate = messages.thanksTemplates[1]
     end
+    self.buffMessagesRoot, self.buffMessagesScope = root, scope
+    if self.NoteThanksCharacterOwner then self:NoteThanksCharacterOwner(messages) end
     self.buffMessagesCharacterKey = key
     return setmetatable({}, {
         __index = function(_, field)
@@ -153,20 +155,28 @@ end
 
 function FC:StyleWindow(frame)
     frame:SetBackdrop({
-        bgFile = "Interface\\Tooltips\\UI-Tooltip-Background",
+        bgFile = "Interface\\DialogFrame\\UI-DialogBox-Background",
         edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
         edgeSize = 16,
         insets = {left = 4, right = 4, top = 4, bottom = 4},
     })
-    frame:SetBackdropColor(0.055, 0.075, 0.067, 0.80)
-    frame:SetBackdropBorderColor(0.48, 0.53, 0.46, 0.50)
+    frame:SetBackdropColor(0.06, 0.06, 0.06, 0.80)
+    frame:SetBackdropBorderColor(0.6, 0.6, 0.6, 0.8)
 end
 
 local button = CreateFrame("Button", "ForeverCommunicationsSendButton", UIParent, "UIPanelButtonTemplate")
-button:SetSize(300, 32)
+button:SetSize(300, 24); if FC.StyleAction then FC:StyleAction(button) end
 button:SetPoint("CENTER", UIParent, "CENTER", 0, -180)
 button:Hide()
 button:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+local clearThanks = CreateFrame("Button", nil, button, "UIPanelButtonTemplate")
+clearThanks:SetSize(80, 24); clearThanks:SetPoint("LEFT", button, "RIGHT", 8, 0); clearThanks:SetText("Clear")
+clearThanks:SetScript("OnClick", function()
+    FC:ConfirmAction("Clear pending thanks", "Discard queued thank-you messages? No chat message will be sent by this action.", function() FC:ClearQueue() end, nil, "Clear")
+end)
+button:SetScript("OnShow", function() if FC.StyleAction then FC:StyleAction(button); FC:StyleAction(clearThanks) end end)
+FC.thanksQueueControls = {send = button, clear = clearThanks}
+
 function FC:BuffThanksAllowedHere()
     if self.db and self.db.thanksInInstances == true then return true end
     if not IsInInstance then return true end
@@ -371,7 +381,7 @@ function FC:SelectForeverContext(root)
                 and (not exclusionMarkers[field] or copiedExclusions) then root[field] = copy(value) end
         end
     end
-    -- Repair the 0.10.12-0.10.18 split-marker migration once. Only restore
+    -- Repair the 0.10.12-0.10.25 split-marker migration once. Only restore
     -- exclusions proven present in a preserved profile; never copy identity data.
     -- Later manual removals remain respected on subsequent logins.
     if not root.buffExclusionMarkerRepairV1 then

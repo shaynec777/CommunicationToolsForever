@@ -5,7 +5,7 @@ local function fixture(saved)
     function methods:SetText(value) self.text = value end
     function methods:GetText() return self.text or "" end
     function methods:Show() self.shown = true end
-    function methods:Hide() self.shown = false end
+    function methods:Hide() local was = self.shown; self.shown = false; if was ~= false and self.scripts.OnHide then self.scripts.OnHide(self) end end
     function methods:IsShown() return self.shown end
     function methods:HasFocus() return self.focus == true end
     function methods:SetPoint(point, relative, relativePoint, x, y)
@@ -48,6 +48,7 @@ function FC:IsPublic(v) return v ~= secret end
     function FC:IsBlacklisted(name) return blocked[name] end
     function FC:RegisterTool(tool) self.tools[#self.tools + 1] = tool end
     function FC:Print() end
+    assert(loadfile("CommunicationToolsForever/Interface.lua"))("CommunicationToolsForever", FC)
     assert(loadfile("CommunicationToolsForever/WhisperConversations.lua"))("CommunicationToolsForever", FC)
     FC.modules[1]:Initialize()
     local function find(width)
@@ -159,10 +160,12 @@ j.fc:DetachWhisperConversation("first person")
 local oldWindow = j.detached()
 local deleteFirst
 for _, b in ipairs(j.frames) do
-    if b.text == "X" and b.key == "first person" then deleteFirst = b end
+    if b.text == "Remove" and b.key == "first person" then deleteFirst = b end
 end
 assert(deleteFirst, "Every tab has an adjacent delete button")
 deleteFirst.scripts.OnClick(deleteFirst)
+assert(j.fc.confirmation, "Deletion requires named confirmation")
+j.fc.confirmation.accept.scripts.OnClick()
 assert(not j.fc.db.whisperConversations.history["first person"] and not oldWindow:IsShown())
 assert(j.fc.db.whisperConversations.history["second person"], "Deleting one chat preserves others")
 j.fc:DeleteWhisperConversation("second person")

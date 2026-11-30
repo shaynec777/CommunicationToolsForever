@@ -9,7 +9,7 @@ function FC:CreateListEditor(parent, x, y, width, height, maxBytes)
     border:SetPoint("TOPLEFT", x, y)
     border:SetSize(width, height)
     border:SetBackdrop({bgFile = "Interface\\Buttons\\WHITE8X8", edgeFile = "Interface\\Buttons\\WHITE8X8", edgeSize = 1})
-    border:SetBackdropColor(0.025, 0.035, 0.03, 1)
+    border:SetBackdropColor(0.04, 0.04, 0.04, 1)
     border:SetBackdropBorderColor(0.45, 0.48, 0.37, 1)
     local scroll = CreateFrame("ScrollFrame", nil, border, "UIPanelScrollFrameTemplate")
     scroll:SetPoint("TOPLEFT", 8, -8)
@@ -55,7 +55,7 @@ function FC:CreateEntryEditor(parent, label, config)
     end
     text(config.caption, "GameFontNormal", 20, -8, 440)
     text(config.help or "Add one entry at a time. Press Enter to keep adding; use the mouse wheel or scrollbar to browse. Use \195\151 to delete. Changes save immediately.", "GameFontHighlightSmall", 20, -38, 440)
-    local refresh
+    local refresh, offset = nil, 0
     local input = CreateFrame("EditBox", nil, panel, "InputBoxTemplate")
     input:SetPoint("TOPLEFT", 24, -86)
     input:SetSize(310, 30)
@@ -63,8 +63,8 @@ function FC:CreateEntryEditor(parent, label, config)
     input:SetMaxBytes(config.maxBytes or 4000)
     input:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
     local add = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
-    add:SetPoint("LEFT", input, "RIGHT", 12, 0)
-    add:SetSize(100, 28)
+    add:SetPoint("LEFT", input, "RIGHT", 8, 0)
+    add:SetSize(100, 24); if FC.StyleAction then FC:StyleAction(add) end
     add:SetText(config.addLabel or "Add")
     local status = text("", "GameFontHighlightSmall", 20, -128, 440)
     local function addTerm()
@@ -76,29 +76,31 @@ function FC:CreateEntryEditor(parent, label, config)
     end
     input:SetScript("OnEnterPressed", addTerm)
     add:SetScript("OnClick", addTerm)
+    local search
+    search = FC:CreateSearch(panel, 230, -156, 215, function() offset = 0; if refresh then refresh() end end)
     local countLabel = text("", "GameFontNormal", 20, -164, 440)
     local list = CreateFrame("Frame", nil, panel, "BackdropTemplate")
     list:SetPoint("TOPLEFT", 20, -190)
     list:SetSize(425, 200)
     list:SetBackdrop({bgFile = "Interface\\Buttons\\WHITE8X8", edgeFile = "Interface\\Buttons\\WHITE8X8", edgeSize = 1})
-    list:SetBackdropColor(0.025, 0.035, 0.03, 1)
-    list:SetBackdropBorderColor(0.3, 0.35, 0.29, 1)
+    list:SetBackdropColor(0.04, 0.04, 0.04, 1)
+    list:SetBackdropBorderColor(0.3, 0.3, 0.3, 1)
     local empty = list:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
     empty:SetPoint("TOPLEFT", 12, -12)
-    empty:SetText(config.emptyText or "No entries added.")
-    local rows, offset, pageSize = {}, 0, 6
+    empty:SetText(config.emptyText or "No matching entries.")
+    local rows, pageSize = {}, 6
     local updatingScroll = false
     for index = 1, pageSize do
         local row = {}
         row.label = list:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
-        row.label:SetPoint("TOPLEFT", 12, -14 - (index - 1) * 30)
-        row.label:SetWidth(config.Scan and 196 or (config.GetMode and 255 or 327))
+        row.label:SetPoint("TOPLEFT", 12, -14 - (index - 1) * 32)
+        row.label:SetWidth(config.Scan and 88 or (config.GetMode and 150 or 292))
         row.label:SetJustifyH("LEFT")
         row.label:SetWordWrap(false)
         row.remove = CreateFrame("Button", nil, list, "UIPanelButtonTemplate")
-        row.remove:SetPoint("TOPRIGHT", -36, -8 - (index - 1) * 30)
-        row.remove:SetSize(28, 26)
-        row.remove:SetText("\195\151")
+        row.remove:SetPoint("TOPRIGHT", -28, -8 - (index - 1) * 32)
+        row.remove:SetSize(64, 24); if FC.StyleAction then FC:StyleAction(row.remove) end
+        row.remove:SetText("Remove")
         row.remove:SetScript("OnClick", function()
             if row.keyword then
                 local _, reason = config.Remove(row.keyword)
@@ -109,23 +111,23 @@ function FC:CreateEntryEditor(parent, label, config)
         row.remove:SetScript("OnEnter", function(self)
             if GameTooltip and row.keyword then
                 GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-                GameTooltip:SetText("Delete: " .. row.keyword)
+                GameTooltip:SetText("Remove: " .. row.keyword)
                 GameTooltip:Show()
             end
         end)
         row.remove:SetScript("OnLeave", function() if GameTooltip then GameTooltip:Hide() end end)
         if config.GetMode then
-            row.mode = CreateFrame("Button", nil, list, "UIPanelButtonTemplate")
-            row.mode:SetPoint("TOPRIGHT", -70, -8 - (index - 1) * 30)
-            row.mode:SetSize(70, 26)
-            row.mode:SetScript("OnClick", function()
-                if row.keyword then config.SetMode(row.keyword, not config.GetMode(row.keyword)); refresh() end
+            row.mode = FC:CreateRadio(list, "Partial", 254, -8 - (index - 1) * 32, 42, function()
+                if row.keyword then config.SetMode(row.keyword, true); refresh() end
+            end)
+            row.exact = FC:CreateRadio(list, "Exact", 176, -8 - (index - 1) * 32, 36, function()
+                if row.keyword then config.SetMode(row.keyword, false); refresh() end
             end)
         end
         if config.Scan then
             row.scan = CreateFrame("Button", nil, list, "UIPanelButtonTemplate")
-            row.scan:SetPoint("TOPRIGHT", -148, -8 - (index - 1) * 30)
-            row.scan:SetSize(56, 26); row.scan:SetText("Scan")
+            row.scan:SetPoint("TOPRIGHT", -262, -8 - (index - 1) * 32)
+            row.scan:SetSize(56, 24); if FC.StyleAction then FC:StyleAction(row.scan) end; row.scan:SetText("Scan")
             row.scan:SetScript("OnClick", function() if row.keyword then config.Scan(row.keyword) end end)
             if config.ScanButtonCreated then config.ScanButtonCreated(row.scan, row) end
         end
@@ -149,11 +151,11 @@ function FC:CreateEntryEditor(parent, label, config)
     end)
     local up = CreateFrame("Button", nil, list, "UIPanelButtonTemplate")
     up:SetPoint("TOPRIGHT", -5, -5)
-    up:SetSize(22, 24)
+    up:SetSize(22, 24); if FC.StyleAction then FC:StyleAction(up) end
     up:SetText("^")
     local down = CreateFrame("Button", nil, list, "UIPanelButtonTemplate")
     down:SetPoint("BOTTOMRIGHT", -5, 5)
-    down:SetSize(22, 24)
+    down:SetSize(22, 24); if FC.StyleAction then FC:StyleAction(down) end
     down:SetText("v")
     local function scrollBy(delta) offset = offset + delta; refresh() end
     up:SetScript("OnClick", function() scrollBy(-1) end)
@@ -161,10 +163,11 @@ function FC:CreateEntryEditor(parent, label, config)
     list:EnableMouseWheel(true)
     list:SetScript("OnMouseWheel", function(_, delta) scrollBy(-delta) end)
     refresh = function()
-        local keywords = config.GetEntries()
+        local allKeywords = config.GetEntries()
+        local keywords = FC:FilterNamedEntries(allKeywords, (search:GetText() or ""):lower())
         local maxOffset = math.max(0, #keywords - pageSize)
         offset = math.max(0, math.min(offset, maxOffset))
-        countLabel:SetText((config.countLabel or "Entries") .. ": " .. #keywords)
+        countLabel:SetText((config.countLabel or "Entries") .. ": " .. #keywords .. " / " .. #allKeywords)
         updatingScroll = true
         scrollbar:SetMinMaxValues(0, maxOffset)
         scrollbar:SetValue(offset)
@@ -178,14 +181,16 @@ function FC:CreateEntryEditor(parent, label, config)
             if row.scan then row.scan:SetShown(row.keyword ~= nil) end
             if row.mode then
                 row.mode:SetShown(row.keyword ~= nil)
-                row.mode:SetText(row.keyword and config.GetMode(row.keyword) and "Partial" or "Exact")
+                row.mode:SetChecked(row.keyword and config.GetMode(row.keyword) == true)
+                row.exact:SetChecked(row.keyword and not config.GetMode(row.keyword))
+                row.exact:SetShown(row.keyword ~= nil)
             end
         end
         up:SetEnabled(offset > 0)
         down:SetEnabled(offset < maxOffset)
     end
     refresh()
-    return {input = input, add = add, rows = rows, scrollbar = scrollbar, list = list, Refresh = refresh}
+    return {input = input, add = add, rows = rows, scrollbar = scrollbar, list = list, search = search, Refresh = refresh}
 end
 
 function module:Initialize()
@@ -211,23 +216,28 @@ function module:Initialize()
         if UISpecialFrames then table.insert(UISpecialFrames, "CommunicationToolsForeverPage" .. key) end
         local close = CreateFrame("Button", nil, root, "UIPanelCloseButton")
         close:SetPoint("TOPRIGHT", -4, -4)
-        label(root, title, "GameFontNormalLarge", 24, -24, width - 60)
+        close:SetScript("OnClick", function() root:Hide() end)
+        root:SetScript("OnHide", function() if FC.openDropdown then FC.openDropdown:Close() end; if FC.currentSettingsPage == key and FC.confirmation then FC.confirmation.root:Hide() end end)
+        label(root, title, "GameFontNormalLarge", 12, -12, width - 60)
+        label(root, "Version " .. FC.version, "GameFontHighlightSmall", 12, -42, width - 110)
         local scroll = CreateFrame("ScrollFrame", nil, root, key ~= "main" and "UIPanelScrollFrameTemplate" or nil)
-        scroll:SetPoint("TOPLEFT", 16, -64)
-        scroll:SetPoint("BOTTOMRIGHT", -38, key == "main" and 20 or 64)
+        scroll:SetPoint("TOPLEFT", 12, -76)
+        scroll:SetPoint("BOTTOMRIGHT", -38, 12)
         local content = CreateFrame("Frame", nil, scroll)
         content:SetSize(width - 60, height - 90)
         scroll:SetScrollChild(content)
         scroll:SetScript("OnSizeChanged", function(_, contentWidth) content:SetWidth(contentWidth) end)
-        local result = { root = root, scroll = scroll, content = content, width = width, height = height }
+        local result = { close = close, root = root, scroll = scroll, content = content, width = width, height = height }
         pages[key] = result
         if key ~= "main" then
             local back = CreateFrame("Button", nil, root, "UIPanelButtonTemplate")
-            back:SetSize(160, 28)
-            back:SetPoint("BOTTOM", 0, 22)
-            back:SetText(key == "guildImport" and "Back to Filter Guild" or "Back to tools")
+            back:SetSize(72, 24); if FC.StyleAction then FC:StyleAction(back) end
+            back:SetPoint("TOPRIGHT", -12, -38)
+            result.back = back
+            back:SetText("Back")
+            back.tooltipText = key == "thanksCharacters" and "Back to Buff Thanks" or key == "guildImport" and "Back to Filter Guild" or "Back to tools"
             back:SetScript("OnClick", function()
-                if key == "guildImport" then FC:ShowSettingsPage("filterGuild") else FC:OpenSettings() end
+                if key == "thanksCharacters" then FC:ShowSettingsPage("buffThanks") elseif key == "guildRoster" then FC:ShowSettingsPage("guildMembers") elseif key == "guildMembers" or key == "guildImport" then FC:ShowSettingsPage("filterGuild") else FC:OpenSettings() end
             end)
         end
         return result
@@ -248,7 +258,29 @@ function module:Initialize()
     function FC:OpenSettings() self:ShowSettingsPage("main") end
 
     local main = page("main", "CommunicationTools Forever", 760, 244 + math.ceil(#FC.tools / 2) * 120)
+    local launcherSettings = page("launcher", "Minimap button", 550, 400)
+    local launcherNav = CreateFrame("Button", nil, main.root, "UIPanelButtonTemplate")
+    launcherNav:SetSize(120, 24); launcherNav:SetPoint("TOPRIGHT", -12, -38); launcherNav:SetText("Minimap button"); FC:StyleAction(launcherNav)
+    launcherNav:SetScript("OnClick", function() FC:ShowSettingsPage("launcher") end)
+    FC.minimapSettingsButton = launcherNav
+    local function launcherText(value, font, x, y, width) return label(launcherSettings.content, value, font, x, y, width) end
+    launcherSettings.content:SetHeight(FC:BuildMinimapSettings(launcherSettings.content, launcherText))
+    local chatManagement = page("chatManagement", "Chat Management", 550, 660)
+    local chatNav = CreateFrame("Button", nil, main.root, "UIPanelButtonTemplate")
+    chatNav:SetSize(148, 24); chatNav:SetPoint("RIGHT", launcherNav, "LEFT", -8, 0); chatNav:SetText("Chat Management"); FC:StyleAction(chatNav)
+    chatNav:SetScript("OnClick", function() FC:ShowSettingsPage("chatManagement") end)
+    FC.chatManagementButton = chatNav
+    local function managementText(value, font, x, y, width) return label(chatManagement.content, value, font, x, y, width) end
+    chatManagement.content:SetHeight(FC:BuildChatManagementSettings(chatManagement.content, managementText))
+    local spamFilter = page("spamFilter", "Spam Filter", 550, 660)
+    local spamNav = CreateFrame("Button", nil, main.root, "UIPanelButtonTemplate")
+    spamNav:SetSize(100, 24); spamNav:SetPoint("RIGHT", chatNav, "LEFT", -8, 0); spamNav:SetText("Spam Filter"); FC:StyleAction(spamNav)
+    spamNav:SetScript("OnClick", function() FC:ShowSettingsPage("spamFilter") end)
+    FC.spamFilterButton = spamNav
+    local function spamText(value, font, x, y, width) return label(spamFilter.content, value, font, x, y, width) end
+    spamFilter.content:SetHeight(FC:BuildSpamFilterSettings(spamFilter.content, spamText))
     local buff = page("buffThanks", "Buff Thanks settings", 550, 660)
+    local thanksCharacters = page("thanksCharacters", "Saved Buff Thanks characters", 550, 660)
     local ignore = page("extendedIgnore", "Extended Ignore settings", 550, 660)
     local dnd = page("doNotDisturb", "Do Not Disturb settings", 550, 660)
     local mentions = page("nameAlerts", "Name Alerts settings", 550, 660)
@@ -267,8 +299,8 @@ function module:Initialize()
     label(main.content, "Version " .. FC.version .. " | " .. (FC.contextKey or ""), "GameFontHighlightSmall", 160, -34, 510)
     label(main.content, "Enable the tools you want. Open a card to adjust its details.", "GameFontHighlight", 20, -80, 660)
 
-    local function makeCheckbox(parent, value, x, y)
-        local control = CreateFrame("CheckButton", nil, parent, "UICheckButtonTemplate")
+    local function makeCheckbox(parent, value, x, y, exclusive)
+        local control = CreateFrame("CheckButton", nil, parent, exclusive and "UIRadioButtonTemplate" or "UICheckButtonTemplate")
         control:SetPoint("TOPLEFT", parent, "TOPLEFT", x, y)
         control:SetSize(28, 28)
         local caption = control:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
@@ -283,17 +315,17 @@ function module:Initialize()
         card:SetSize(336, 110)
         card:SetPoint("TOPLEFT", 12 + ((index - 1) % 2) * 348, -110 - math.floor((index - 1) / 2) * 120)
         card:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8X8", edgeFile = "Interface\\Buttons\\WHITE8X8", edgeSize = 1 })
-        card:SetBackdropColor(0.075, 0.105, 0.10, 1)
-        card:SetBackdropBorderColor(0.23, 0.29, 0.24, 1)
+        card:SetBackdropColor(0.08, 0.08, 0.08, 1)
+        card:SetBackdropBorderColor(0.3, 0.3, 0.3, 1)
         label(card, tool.name, "GameFontNormalLarge", 16, -12, 300)
         label(card, tool.description, "GameFontHighlightSmall", 16, -38, 300)
         local control = makeCheckbox(card, "Enabled", 10, -78)
         control:SetScript("OnClick", function(self) tool.SetEnabled(self:GetChecked()) end)
         controls[#controls + 1] = { control = control, tool = tool }
         local configure = CreateFrame("Button", nil, card, "UIPanelButtonTemplate")
-        configure:SetSize(138, 28)
+        configure:SetSize(138, 24); if FC.StyleAction then FC:StyleAction(configure) end
         configure:SetPoint("BOTTOMRIGHT", -14, 12)
-        configure:SetText("Configure")
+        configure:SetText("Settings")
         configure:SetScript("OnClick", function() FC:ShowSettingsPage(tool.settingsPage) end)
         controls[#controls].configure = configure
     end
@@ -303,11 +335,12 @@ function module:Initialize()
     main.content:SetHeight(160 + math.ceil(#FC.tools / 2) * 120)
     local panel = buff.content
     local function text(value, font, x, y, width) return label(panel, value, font, x, y, width) end
-    local function checkbox(value, y) return makeCheckbox(panel, value, 16, y) end
+    local function checkbox(value, y) return makeCheckbox(panel, value, 16, y, true) end
     local y = 0
     text("Buff Thanks: reply channel (choose one)", "GameFontNormal", 16, y - 8)
     local whisper = checkbox("Whisper", y - 30)
     local say = checkbox("/say", y - 64)
+    FC.buffChannelChoices = {whisper = whisper, say = say}
     local instances = makeCheckbox(panel, "Thank players in instances", 180, y - 30)
     instances:SetScript("OnClick", function(self) FC:SetThanksInInstances(self:GetChecked()) end)
     text("Whispers wait until combat and typing finish. For /say, click the on-screen button after combat to send each thank-you.",
@@ -317,6 +350,13 @@ function module:Initialize()
     text("Random thank-you messages (this character)", "GameFontNormal", 20, -210)
     text("Use any wording, even just \"Thanks!\". Labels are optional: <buffname> inserts the buff; <buffername> inserts the player. Use either, both, or neither. One nonblank message is picked randomly. Leave unused boxes blank; keep at least one. Limit: 200 bytes each, 255 after substitution.",
         "GameFontHighlightSmall", 20, -238, 440)
+    local manageCharacters = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
+    manageCharacters:SetSize(180, 24); if FC.StyleAction then FC:StyleAction(manageCharacters) end; manageCharacters:SetPoint("TOPRIGHT", -20, -66)
+    manageCharacters:SetText("Saved characters")
+    manageCharacters:SetScript("OnClick", function() FC:ShowSettingsPage("thanksCharacters") end)
+    FC.thanksCharacterManageButton = manageCharacters
+    local function thanksCharacterText(value, font, x, y, width) return label(thanksCharacters.content, value, font, x, y, width) end
+    thanksCharacters.content:SetHeight(FC:BuildThanksCharactersSettings(thanksCharacters.content, thanksCharacterText))
     local templates, previews = {}, {}
     for index = 1, 4 do
         local top = -314 - (index - 1) * 128
@@ -331,12 +371,12 @@ function module:Initialize()
     end
     local feedback = text("", "GameFontHighlightSmall", 20, -848, 440)
     local save = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
-    save:SetSize(130, 26)
+    save:SetSize(130, 24); if FC.StyleAction then FC:StyleAction(save) end
     save:SetPoint("TOPLEFT", panel, "TOPLEFT", 20, -900)
-    save:SetText("Save messages")
+    save:SetText("Save")
     local reset = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
-    reset:SetSize(150, 26)
-    reset:SetPoint("LEFT", save, "RIGHT", 12, 0)
+    reset:SetSize(150, 24); if FC.StyleAction then FC:StyleAction(reset) end
+    reset:SetPoint("LEFT", save, "RIGHT", 8, 0)
     reset:SetText("Restore defaults")
     local function updatePreview()
         local count, problem = 0, nil
@@ -365,6 +405,13 @@ function module:Initialize()
             feedback:SetText(reason)
         end
     end
+    local cancelMessages = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
+    cancelMessages:SetSize(110, 24); if FC.StyleAction then FC:StyleAction(cancelMessages) end; cancelMessages:SetPoint("LEFT", reset, "RIGHT", 8, 0); cancelMessages:SetText("Cancel")
+    cancelMessages:SetScript("OnClick", function()
+        for i, editor in ipairs(templates) do editor:ClearFocus(); editor:SetText(FC.db.thanksTemplates[i] or "") end
+        feedback:SetText("Unsaved message changes cancelled.")
+    end)
+    FC.messageEditorControls = {editors = templates, save = save, cancel = cancelMessages, reset = reset, feedback = feedback}
     save:SetScript("OnClick", saveTemplate)
     for index, editor in ipairs(templates) do
         editor:SetScript("OnTextChanged", updatePreview)
@@ -376,8 +423,9 @@ function module:Initialize()
     end
     reset:SetScript("OnClick", function()
         for _, editor in ipairs(templates) do editor:ClearFocus() end
-        FC:SetThanksTemplates(FC:GetDefaultThanksTemplates())
-        feedback:SetText("Race default messages restored.")
+        FC:ConfirmAction("Restore Buff Thanks defaults", "Replace this character's four saved messages with its race defaults? Other characters and settings are kept.", function()
+            FC:SetThanksTemplates(FC:GetDefaultThanksTemplates()); feedback:SetText("Race default messages restored.")
+        end, nil, "Restore defaults")
     end)
     local exclusionEditor = FC:CreateEntryEditor(panel, text, {
         top = -960, caption = "Buffs excluded from thanks", addLabel = "Add buff",
@@ -429,6 +477,10 @@ function module:Initialize()
             if not editor:HasFocus() then editor:SetText(self.db.thanksTemplates[index] or "") end
         end
         exclusionEditor.Refresh()
+        self:RefreshSpamFilterSettings()
+        self:RefreshChatManagementSettings()
+        self:RefreshMinimapSettings()
+        self:RefreshThanksCharactersSettings()
         self:RefreshFriendsListSettings()
         self:RefreshGuildMembersSettings()
         self:RefreshFilterGuildSettings()
@@ -451,7 +503,7 @@ function module:Initialize()
     label(container, "CommunicationTools Forever", "GameFontNormalLarge", 20, -20, 440)
     label(container, "Open the tool menu to enable tools or visit their individual settings pages.", "GameFontHighlight", 20, -60, 440)
     local launch = CreateFrame("Button", nil, container, "UIPanelButtonTemplate")
-    launch:SetSize(240, 30)
+    launch:SetSize(240, 24); if FC.StyleAction then FC:StyleAction(launch) end
     launch:SetPoint("TOPLEFT", 20, -110)
     launch:SetText("Open CommunicationTools")
     launch:SetScript("OnClick", function()

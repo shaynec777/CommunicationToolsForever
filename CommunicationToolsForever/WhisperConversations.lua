@@ -35,7 +35,7 @@ local function label(parent, text, x, y, width)
 end
 local function button(parent, text, width, x, y, callback)
     local b = CreateFrame("Button", nil, parent, "UIPanelButtonTemplate")
-    b:SetSize(width, 24)
+    b:SetSize(width, 24); if FC.StyleAction then FC:StyleAction(b) end
     b:SetPoint("TOPLEFT", x, y)
     b:SetText(text)
     b:SetScript("OnClick", callback)
@@ -67,6 +67,7 @@ function FC:RefreshWhisperTabs()
         if key then
             local c = history[key]
             b:SetText((key == active and "> " or "") .. c.name .. ((c.unread or 0) > 0 and " (" .. c.unread .. ")" or ""))
+            if FC.SetActionSelected then FC:SetActionSelected(b, key == active) end
             b:Show(); b.deleteButton:Show()
         else b:Hide(); b.deleteButton:Hide() end
     end
@@ -167,14 +168,14 @@ local function windowFor(key)
     w:SetResizable(true)
     if w.SetResizeBounds then w:SetResizeBounds(key and 320 or 500, 260, 1100, 800) end
     FC:StyleWindow(w)
-    w.title = label(w, "Whisper Conversations", 20, -16, key and 250 or 430)
+    w.title = label(w, "Whisper Conversations", 12, -12, key and 250 or 430)
     local close = CreateFrame("Button", nil, w, "UIPanelCloseButton")
     close:SetPoint("TOPRIGHT", -4, -4)
     close:SetScript("OnClick", function()
         if key and history[key] then history[key].draft = w.reply:GetText() end
         w:Hide()
     end)
-    local left = key and 16 or 176
+    local left = key and 16 or 212
     local messages = CreateFrame("ScrollingMessageFrame", nil, w)
     messages:SetPoint("TOPLEFT", left, -66)
     messages:SetPoint("BOTTOMRIGHT", -16, 52)
@@ -200,7 +201,7 @@ local function windowFor(key)
     reply:SetScript("OnEnterPressed", send)
     reply:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
     local sendButton = CreateFrame("Button", nil, w, "UIPanelButtonTemplate")
-    sendButton:SetSize(60, 26)
+    sendButton:SetSize(60, 24); if FC.StyleAction then FC:StyleAction(sendButton) end
     sendButton:SetPoint("BOTTOMRIGHT", -18, 24)
     sendButton:SetText("Send")
     sendButton:SetScript("OnClick", send)
@@ -215,16 +216,20 @@ local function windowFor(key)
             w:Hide(); FC:OpenWhisperConversation(key, true)
         end)
     else
-        button(w, "Detach", 80, 176, -36, function()
+        button(w, "Detach", 80, 212, -36, function()
             if active then FC:DetachWhisperConversation(active) end
         end)
-        button(w, "Settings", 80, 262, -36, function() FC:ShowSettingsPage("whisperConversations") end)
+        button(w, "Settings", 80, 300, -36, function() FC:ShowSettingsPage("whisperConversations") end)
+        if FC.CreateSearch then FC:CreateSearch(w, 388, -36, 136, function(value) FC.conversationSearch = value; tabOffset = 0; FC:RefreshWhisperTabs() end) end
         for i = 1, 6 do
             local b = button(w, "", 122, 16, -66 - (i - 1) * 25, function(self)
                 if self.key then FC:OpenWhisperConversation(self.key) end
             end)
-            b.deleteButton = button(w, "X", 24, 142, -66 - (i - 1) * 25, function(self)
-                if self.key then FC:DeleteWhisperConversation(self.key) end
+            b.deleteButton = button(w, "Remove", 58, 146, -66 - (i - 1) * 25, function(self)
+                if self.key then
+                    local key = self.key
+                    FC:ConfirmAction("Delete conversation: " .. history[key].name, "Delete this saved conversation and its draft? Closing a window alone keeps history. Other conversations are kept.", function() FC:DeleteWhisperConversation(key) end, nil, "Delete")
+                end
             end)
             b.deleteButton:SetScript("OnEnter", function(self)
                 if GameTooltip then
@@ -424,15 +429,16 @@ function FC:BuildWhisperConversationSettings(panel, text)
     local modes = {}
     for i, item in ipairs({{"tabbed", "Tabbed window (individual chats can detach)"}, {"separate", "Separate window for each person"}}) do
         local mode = item[1]
-        local c = CreateFrame("CheckButton", nil, panel, "UICheckButtonTemplate")
+        local c = CreateFrame("CheckButton", nil, panel, "UIRadioButtonTemplate")
         c:SetPoint("TOPLEFT", 16, -175 - (i - 1) * 36); c:SetSize(28, 28)
         label(c, item[2], 34, -6, 400)
         c:SetScript("OnClick", function() FC:SetWhisperConversationMode(mode) end)
         modes[mode] = c
     end
     text("Messages saved per person (maximum 40 recent people)", "GameFontNormal", 20, -270, 440)
+    local limits = {}
     for i, limit in ipairs({50, 100, 250, 500}) do
-        button(panel, tostring(limit), 90, 20 + (i - 1) * 105, -300, function()
+        limits[limit] = FC:CreateRadio(panel, tostring(limit), 20 + (i - 1) * 105, -300, 50, function()
             settings.limit = limit; prune(); FC:RefreshWhisperConversationSettings()
             if active and main then render(main, active) end
             for key, w in pairs(detached) do if history[key] then render(w, key) end end
@@ -440,19 +446,18 @@ function FC:BuildWhisperConversationSettings(panel, text)
     end
     local retention = text("", "GameFontHighlightSmall", 20, -338, 440)
     button(panel, "Open conversations", 200, 20, -375, function() FC:OpenWhisperConversationsFromSettings() end)
-    local clear = button(panel, "Clear all saved history", 200, 20, -420, function(self)
-        if self.confirmUntil and GetTime() < self.confirmUntil then
-            FC:ClearWhisperHistory(); self.confirmUntil = nil; self:SetText("Clear all saved history")
-        else self.confirmUntil = GetTime() + 5; self:SetText("Click again to clear") end
+    button(panel, "Clear saved history", 200, 20, -420, function()
+        FC:ConfirmAction("Clear saved whisper history", "Clear all conversations in this history scope? Other scopes and general settings are kept.", function() FC:ClearWhisperHistory() end, nil, "Clear")
     end)
-    panel:SetScript("OnHide", function() clear.confirmUntil = nil; clear:SetText("Clear all saved history") end)
     text("Drag a window to move it; drag its bottom-right corner to resize. Use Detach or Attach to tabs to move a conversation. Closing a window keeps its history. Reply with Enter or Send. Scroll over messages to read older entries.", "GameFontHighlightSmall", 20, -480, 440)
     text("Ignored players are excluded. DND's hide option suppresses automatic opening. Combat suppression keeps recording history without opening windows. Battle.net whispers are not supported. Disabling this tool pauses recording and hides its windows.", "GameFontHighlightSmall", 20, -570, 440)
     function FC:RefreshWhisperConversationSettings()
         for key, c in pairs(checks) do c:SetChecked(settings[key]) end
         for mode, c in pairs(modes) do c:SetChecked(settings.mode == mode) end
+        for limit, radio in pairs(limits) do radio:SetChecked(settings.limit == limit) end
         retention:SetText("Currently saving " .. settings.limit .. " messages per person.")
     end
+    FC.whisperSettingsControls = {modes = modes, limits = limits, checks = checks}
     self:RefreshWhisperConversationSettings()
     return 700
 end

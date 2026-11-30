@@ -129,15 +129,17 @@ function FC:BuildFriendsListSettings(panel, text)
     text("Mute hides incoming player chat, whispers and Battle.net whispers locally, keeping the friendship. It also suppresses new CT conversation messages, Name Alerts and DND replies. Account mutes apply when WoW identifies the sender. Mutes persist when a stable identity is available; otherwise they last this login. Disabling this tool pauses mutes.", "GameFontHighlightSmall", 20, -124, 440)
     local function button(label, x, y, width, callback)
         local b = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
-        b:SetPoint("TOPLEFT", x, y); b:SetSize(width, 26); b:SetText(label); b:SetScript("OnClick", callback)
+        b:SetPoint("TOPLEFT", x, y); b:SetSize(width, 24); if FC.StyleAction then FC:StyleAction(b) end; b:SetText(label); b:SetScript("OnClick", callback)
         return b
     end
     local feedback = text("", "GameFontHighlightSmall", 20, -260, 440)
     local friendsPage, requestsPage, pending = 1, 1, nil
     local friendRows, requestRows = {}, {}
     button("Refresh", 20, -224, 100, function() pending = nil; FC:RefreshFriendsListSettings() end)
-    button("Clear all mutes", 140, -224, 150, function()
-        FC.db.friendsList.muted = {}; sessionMutes = {}; feedback:SetText("All local friend mutes cleared."); FC:RefreshFriendsListSettings()
+    local clearMutes = button("Clear all mutes", 140, -224, 150, function()
+        FC:ConfirmAction("Clear friend mutes", "Clear local friend mutes in this data scope? Friends remain on your friends list.", function()
+            FC.db.friendsList.muted = {}; sessionMutes = {}; feedback:SetText("All local friend mutes cleared."); FC:RefreshFriendsListSettings()
+        end, nil, "Clear")
     end)
     local requestCount = text("", "GameFontNormal", 20, -310, 440)
     for index = 1, 4 do
@@ -168,16 +170,22 @@ function FC:BuildFriendsListSettings(panel, text)
         end)
         row.remove = button("Remove", 132, top - 30, 150, function()
             if not row.entry then return end
-            if pending ~= row.entry.key then pending = row.entry.key; FC:RefreshFriendsListSettings(); return end
-            local _, reason = FC:RemoveSocialFriend(row.entry)
-            pending = nil; feedback:SetText(reason); FC:RefreshFriendsListSettings()
+            local entry = row.entry
+            FC:ConfirmAction("Remove friend: " .. entry.name, "Remove this player from your WoW or Battle.net friends list? This is separate from local muting.", function()
+                local _, reason = FC:RemoveSocialFriend(entry)
+                pending = nil; feedback:SetText(reason); FC:RefreshFriendsListSettings()
+            end, nil, "Remove")
         end)
         friendRows[index] = row
     end
     local friendPrev = button("Previous", 20, -1360, 100, function() pending = nil; friendsPage = friendsPage - 1; FC:RefreshFriendsListSettings() end)
     local friendNext = button("Next", 132, -1360, 100, function() pending = nil; friendsPage = friendsPage + 1; FC:RefreshFriendsListSettings() end)
+    local search = FC:CreateSearch(panel, 20, -272, 415, function() friendsPage, requestsPage = 1, 1; if FC.RefreshFriendsListSettings then FC:RefreshFriendsListSettings() end end)
+    FC.friendsSearch = search
     function FC:RefreshFriendsListSettings()
         local friends, requests = self:GetSocialEntries()
+        friends = FC:FilterNamedEntries(friends, (search:GetText() or ""):lower())
+        requests = FC:FilterNamedEntries(requests, (search:GetText() or ""):lower())
         local fp, rp = math.max(1, math.ceil(#friends / 8)), math.max(1, math.ceil(#requests / 4))
         friendsPage, requestsPage = math.max(1, math.min(fp, friendsPage)), math.max(1, math.min(rp, requestsPage))
         requestCount:SetText("Pending requests: " .. #requests .. " (page " .. requestsPage .. "/" .. rp .. ")")
@@ -198,6 +206,7 @@ function FC:BuildFriendsListSettings(panel, text)
         requestPrev:SetEnabled(requestsPage > 1); requestNext:SetEnabled(requestsPage < rp)
         friendPrev:SetEnabled(friendsPage > 1); friendNext:SetEnabled(friendsPage < fp)
     end
+    FC.friendManagementControls = {friends = friendRows, requests = requestRows, clear = clearMutes, previous = friendPrev, next = friendNext}
     self:RefreshFriendsListSettings()
     return 1420
 end

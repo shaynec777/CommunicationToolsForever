@@ -121,7 +121,7 @@ function FC:BuildNameAlertsSettings(panel, text)
     text("Whole-name/word matching is the default: Ann matches 'Ann!' but not 'banner'. Alerts share a five-second cooldown. Your own messages, ignored players, automated CT messages, and DND-hidden whispers are excluded. A local chat line records each alert. Restricted messages and Battle.net account chat are not inspected.",
         "GameFontHighlightSmall", 20, -548, 440)
     local test = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
-    test:SetSize(160, 28)
+    test:SetSize(160, 24); if FC.StyleAction then FC:StyleAction(test) end
     test:SetPoint("TOPLEFT", 20, -658)
     test:SetText("Test name alert")
     test:SetScript("OnClick", function() FC:ShowNameAlert("Preview", "Someone mentioned your name. (Local preview only)", "2. Trade - English") end)

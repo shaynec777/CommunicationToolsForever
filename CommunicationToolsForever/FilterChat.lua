@@ -70,6 +70,7 @@ function FC:ChatFilterScope(event, channelID)
     return "localChat"
 end
 function FC:IsChatFiltered(message, event, channelID)
+    if self.IsSpamFiltered and self:IsSpamFiltered(message, event) then return true end
     local settings = self.db and self.db.filterChat
     if not settings or not settings.enabled or not self:IsPublic(message) or type(message) ~= "string" then return false end
     if event and settings.scopes[self:ChatFilterScope(event, channelID)] == false then return false end

@@ -399,58 +399,61 @@ end
 function FC:BuildGuildMembersSettings(panel, text)
     text("Click a guild to open its blacklist, or Scan beside it to search that specific guild. The x removes the guild and its saved list. Other guilds covered by a partial rule stay filtered. Scroll to see more guilds.", "GameFontHighlightSmall", 20, -8, 440)
     local restore = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
-    restore:SetPoint("TOPLEFT", 20, -78); restore:SetSize(220, 28); restore:SetText("Restore removed guilds")
+    restore:SetPoint("TOPLEFT", 20, -78); restore:SetSize(220, 24); if FC.StyleAction then FC:StyleAction(restore) end; restore:SetText("Restore removed guilds")
     restore:SetScript("OnClick", function() FC:RestoreRemovedGuilds() end)
     local scanAll = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
-    scanAll:SetPoint("TOPLEFT", 252, -78); scanAll:SetSize(100, 28); scanAll:SetText("Scan")
+    scanAll:SetPoint("TOPLEFT", 252, -78); scanAll:SetSize(100, 24); if FC.StyleAction then FC:StyleAction(scanAll) end; scanAll:SetText("Scan")
     scanAll:SetScript("OnClick", function() FC:ScanNextGuild() end)
     self:RegisterGuildScanButton(scanAll)
     self:CreateGuildScanProgress(panel, -122)
     local empty = text("", "GameFontNormal", 20, -220, 440)
+    local search = FC:CreateSearch(panel, 20, -174, 415, function() if FC.RefreshGuildMembersSettings then FC:RefreshGuildMembersSettings() end end)
+    FC.guildDirectorySearch = search
     local buttons = {}
     self.guildDirectoryButtons = buttons
     function FC:RefreshGuildMembersSettings()
-        local groups = self:GetGuildMemberDirectory()
+        local groups = FC:FilterNamedEntries(self:GetGuildMemberDirectory(), (search:GetText() or ""):lower())
         restore:SetEnabled(next(self.db.filterGuild.removedGuilds) ~= nil)
-        empty:SetText(#groups == 0 and "No guilds found yet. Add a filter, run Scan or import a roster." or (#groups .. " guilds - click a guild below"))
+        empty:SetText(#groups == 0 and ((search:GetText() or "") ~= "" and "No matching guilds. Clear Search to see all guilds." or "No guilds found yet. Add a filter, run Scan or import a roster.") or (#groups .. " guilds - click a guild below"))
         for index, group in ipairs(groups) do
             local button = buttons[index]
             if not button then
                 button = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
-                button:SetPoint("TOPLEFT", 20, -252 - (index - 1) * 44)
-                button:SetSize(303, 36)
+                button:SetPoint("TOPLEFT", 20, -252 - (index - 1) * 32)
+                button:SetSize(271, 24); if FC.StyleAction then FC:StyleAction(button) end
                 button:SetScript("OnClick", function(self) FC:OpenGuildMemberBlacklist(self.guildName) end)
                 local scanGuild = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
-                scanGuild:SetPoint("LEFT", button, "RIGHT", 8, 0); scanGuild:SetSize(70, 32); scanGuild:SetText("Scan")
+                scanGuild:SetPoint("LEFT", button, "RIGHT", 8, 0); scanGuild:SetSize(70, 24); if FC.StyleAction then FC:StyleAction(scanGuild) end; scanGuild:SetText("Scan")
                 scanGuild:SetScript("OnClick", function() if button.guildName then FC:ScanNextGuild(button.guildName, true) end end)
                 button.scan = scanGuild
                 self:RegisterGuildScanButton(scanGuild, function() return button.guildName ~= nil and FC:GuildNameMatchesFilter(button.guildName) end)
                 local remove = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
                 remove:SetPoint("LEFT", scanGuild, "RIGHT", 8, 0)
-                remove:SetSize(34, 32); remove:SetText("\195\151")
-                remove:SetScript("OnClick", function() if button.guildName then FC:RemoveGuildBlacklist(button.guildName) end end)
+                remove:SetSize(66, 24); if FC.StyleAction then FC:StyleAction(remove) end; remove:SetText("Remove")
+                remove:SetScript("OnClick", function()
+                    local guild = button.guildName
+                    if guild then FC:ConfirmAction("Remove guild: " .. guild, "Remove this guild and its saved member list from filtering? Other guilds and scopes are kept.", function() FC:RemoveGuildBlacklist(guild) end, nil, "Remove") end
+                end)
                 button.remove = remove
                 buttons[index] = button
             end
             button.guildName = group.guild
             button:SetText(group.guild .. " (" .. #group.members .. " members)")
+            if FC.SetActionSelected then FC:SetActionSelected(button, FC.selectedGuildBlacklist == group.guild) end
             button:Show(); button.remove:Show(); button.scan:Show()
         end
         for index = #groups + 1, #buttons do buttons[index].guildName = nil; buttons[index]:Hide(); buttons[index].remove:Hide(); buttons[index].scan:Hide() end
-        panel:SetHeight(math.max(200, 284 + #groups * 44))
+        panel:SetHeight(math.max(200, 284 + #groups * 32))
         if self.RefreshGuildRosterSettings then self:RefreshGuildRosterSettings() end
     end
     self:RefreshGuildMembersSettings()
-    return math.max(200, 284 + #self:GetGuildMemberDirectory() * 44)
+    return math.max(200, 284 + #self:GetGuildMemberDirectory() * 32)
 end
 function FC:BuildGuildRosterSettings(panel, text)
     local heading = text("", "GameFontNormalLarge", 20, -8, 440)
-    local back = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
-    back:SetPoint("TOPLEFT", 20, -42); back:SetSize(200, 28); back:SetText("Back to guild list")
-    back:SetScript("OnClick", function() FC:ShowSettingsPage("guildMembers") end)
     local editor = self:CreateEntryEditor(panel, text, {
         top = -92, caption = "Guild member blacklist", addLabel = "Add member",
-        help = "Add a full character name if needed. Scroll to browse. The x beside a name allows it through this guild filter, even after another scan. Other word/player filters still apply.",
+        help = "Add a full character name if needed. Scroll to browse. Remove beside a name allows it through this guild filter, even after another scan. Other word/player filters still apply.",
         GetEntries = function()
             for _, group in ipairs(FC:GetGuildMemberDirectory()) do
                 if lower(group.guild) == lower(FC.selectedGuildBlacklist or "") then return group.members end
@@ -462,7 +465,7 @@ function FC:BuildGuildRosterSettings(panel, text)
     })
     self.guildMembersEditor = editor
     local restore = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
-    restore:SetPoint("TOPLEFT", 20, -532); restore:SetSize(220, 28); restore:SetText("Restore removed names")
+    restore:SetPoint("TOPLEFT", 20, -532); restore:SetSize(220, 24); if FC.StyleAction then FC:StyleAction(restore) end; restore:SetText("Restore removed names")
     restore:SetScript("OnClick", function() FC:RestoreGuildBlacklistMembers(FC.selectedGuildBlacklist); FC:RefreshGuildMembersSettings() end)
     function FC:RefreshGuildRosterSettings()
         heading:SetText(self.selectedGuildBlacklist or "Select a guild from the guild list")
@@ -667,26 +670,29 @@ function FC:BuildFilterGuildSettings(panel, text)
         end,
         SetMode = function(name, partial) FC:SetGuildFilterPartial(name, partial) end,
         Add = function(value) return FC:AddGuildFilterName(value) end,
-        Remove = function(value) return FC:RemoveGuildFilterName(value) end,
+        Remove = function(value)
+            FC:ConfirmAction("Remove guild rule: " .. value, "Remove this guild rule and its uncovered membership? Other rules and scopes are kept.", function() FC:RemoveGuildFilterName(value); FC:RefreshSettings() end, nil, "Remove")
+            return false, "Review the guild rule removal."
+        end,
     })
     self.guildFilterEditor = editor
     text("Choose Exact or Partial beside each guild. Partial Olympus matches OLYMPUS IX, Olympus II and New Olympus; other entries can remain exact. Choices save immediately and apply to scanning, sightings and imports.", "GameFontHighlightSmall", 20, -550, 440)
     local learnedNote = text("", "GameFontHighlightSmall", 20, -626, 440)
     local forget = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
-    forget:SetPoint("TOPLEFT", 20, -704); forget:SetSize(200, 28)
-    forget:SetText("Forget learned guilds")
-    forget:SetScript("OnClick", function() FC:ForgetLearnedGuilds() end)
+    forget:SetPoint("TOPLEFT", 20, -704); forget:SetSize(200, 24); if FC.StyleAction then FC:StyleAction(forget) end
+    forget:SetText("Clear learned guilds")
+    forget:SetScript("OnClick", function() FC:ConfirmAction("Clear learned guilds", "Clear learned membership in this data scope? Guild rules and imported rosters are kept.", function() FC:ForgetLearnedGuilds() end, nil, "Clear") end)
     local scanButton = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
-    scanButton:SetPoint("TOPLEFT", 20, -8); scanButton:SetSize(80, 28); scanButton:SetText("Scan")
+    scanButton:SetPoint("TOPLEFT", 20, -8); scanButton:SetSize(80, 24); if FC.StyleAction then FC:StyleAction(scanButton) end; scanButton:SetText("Scan")
     scanButton:SetScript("OnClick", function() FC:ScanNextGuild() end)
     self:RegisterGuildScanButton(scanButton)
     self:CreateGuildScanProgress(panel, -44)
     text("WoW requires a new click for each /who request; one click cannot run a delayed scan of every guild. Wait five seconds between clicks. Scans keep the Who window closed and save results here. A new Scan can rediscover removed guilds.", "GameFontHighlightSmall", 20, -754, 440)
     local membersButton = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
-    membersButton:SetPoint("TOPLEFT", 110, -8); membersButton:SetSize(158, 28); membersButton:SetText("Guild blacklists")
+    membersButton:SetPoint("TOPLEFT", 110, -8); membersButton:SetSize(158, 24); if FC.StyleAction then FC:StyleAction(membersButton) end; membersButton:SetText("Guild blacklists")
     membersButton:SetScript("OnClick", function() FC:ShowSettingsPage("guildMembers") end)
     local importPage = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
-    importPage:SetPoint("TOPLEFT", 278, -8); importPage:SetSize(166, 28); importPage:SetText("Import guild roster")
+    importPage:SetPoint("TOPLEFT", 278, -8); importPage:SetSize(166, 24); if FC.StyleAction then FC:StyleAction(importPage) end; importPage:SetText("Import guild roster")
     importPage:SetScript("OnClick", function() FC:ShowSettingsPage("guildImport") end)
     function FC:RefreshFilterGuildSettings()
         editor.Refresh()
@@ -720,16 +726,16 @@ function FC:BuildGuildImportSettings(panel, text)
     for _, input in ipairs({guildInput, rosterInput}) do input:SetScript("OnEscapePressed", function(self) self:ClearFocus() end) end
     local importButton = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
     importButton:SetPoint("TOPLEFT", 20, -402)
-    importButton:SetSize(200, 28)
+    importButton:SetSize(200, 24); if FC.StyleAction then FC:StyleAction(importButton) end
     importButton:SetText("Import / replace roster")
     local removeButton = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
-    removeButton:SetPoint("LEFT", importButton, "RIGHT", 12, 0)
-    removeButton:SetSize(200, 28)
+    removeButton:SetPoint("LEFT", importButton, "RIGHT", 8, 0)
+    removeButton:SetSize(200, 24); if FC.StyleAction then FC:StyleAction(removeButton) end
     removeButton:SetText("Remove this guild's import")
     local importStatus = text("", "GameFontHighlightSmall", 20, -448, 440)
     local view = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
     view:SetPoint("TOPLEFT", 20, -484)
-    view:SetSize(200, 28)
+    view:SetSize(200, 24); if FC.StyleAction then FC:StyleAction(view) end
     view:SetText("View guild blacklists")
     view:SetScript("OnClick", function() FC:ShowSettingsPage("guildMembers") end)
     local summary = text("", "GameFontHighlightSmall", 20, -520, 440)
@@ -739,15 +745,23 @@ function FC:BuildGuildImportSettings(panel, text)
         summary:SetText("Saved imports: " .. guilds .. " guilds, " .. members .. " characters. Enter a guild name above to replace or remove its import.")
     end
     importButton:SetScript("OnClick", function()
-        local ok, reason = FC:ImportGuildRoster(guildInput:GetText(), rosterInput:GetText(), true)
-        importStatus:SetText(reason)
-        if ok then rosterInput:SetText(""); rosterInput:ClearFocus(); guildInput:ClearFocus(); FC:RefreshSettings() end
+        local guild, roster = guildInput:GetText(), rosterInput:GetText()
+        local function apply()
+            local ok, reason = FC:ImportGuildRoster(guild, roster, true); importStatus:SetText(reason)
+            if ok then rosterInput:SetText(""); rosterInput:ClearFocus(); guildInput:ClearFocus(); FC:RefreshSettings() end
+        end
+        local key = importGuildKey(guild)
+        if key and FC.db.filterGuild.imports[key] then
+            FC:ConfirmAction("Replace imported roster: " .. guild, "Replace this guild's imported snapshot? Other guilds and learned observations are kept.", apply, nil, "Save")
+        else apply() end
     end)
     removeButton:SetScript("OnClick", function()
-        local _, reason = FC:RemoveImportedGuildRoster(guildInput:GetText())
-        importStatus:SetText(reason)
-        updateSummary()
+        local guild = guildInput:GetText()
+        FC:ConfirmAction("Remove imported roster: " .. guild, "Remove only this imported snapshot? Other guilds and learned observations are kept.", function()
+            local _, reason = FC:RemoveImportedGuildRoster(guild); importStatus:SetText(reason); updateSummary()
+        end, nil, "Remove")
     end)
+    FC.guildImportControls = {guild = guildInput, roster = rosterInput, import = importButton, remove = removeButton}
     updateSummary()
     function FC:RefreshGuildImportSettings()
         useImports:SetChecked(self.db.filterGuild.useImports)

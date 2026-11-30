@@ -20,14 +20,16 @@ end
 function methods:GetText() return rawget(self, "text") or "" end
 function methods:SetChecked(value) self.checked = value end
 function methods:GetChecked() return self.checked end
+function methods:SetSize(w, h) self.width, self.height = w, h end
+function methods:SetHeight(h) self.height = h end
 function methods:HasFocus() return false end
 function methods:Show()
     self.shown = true
     if self.scripts.OnShow then self.scripts.OnShow(self) end
 end
-function methods:Hide() self.shown = false end
-local function frame(kind, name, parent)
-    local obj = { kind = kind, name = name, parent = parent, scripts = {} }
+function methods:Hide() local was = self.shown; self.shown = false; if was ~= false and self.scripts.OnHide then self.scripts.OnHide(self) end end
+local function frame(kind, name, parent, template)
+    local obj = { kind = kind, name = name, parent = parent, template = template, scripts = {} }
     setmetatable(obj, { __index = function(_, key) return methods[key] or function() end end })
     frames[#frames + 1] = obj
     return obj
@@ -74,7 +76,7 @@ hooksecurefunc = function(name, callback) hooks[name] = callback end
 FCF_OpenNewWindow = function() end
 FCF_OpenTemporaryWindow = function() end
 local FC = {}
-for _, file in ipairs({"Core.lua", "RaceThanks.lua", "BuffThanks.lua", "ExtendedIgnore.lua", "DoNotDisturb.lua", "NameAlerts.lua", "WhisperConversations.lua", "FilterChat.lua", "FilterGuild.lua", "FriendsList.lua", "Settings.lua", "ChatAccess.lua"}) do
+for _, file in ipairs({"Core.lua", "Interface.lua", "RaceThanks.lua", "CharacterMessages.lua", "BuffThanks.lua", "ExtendedIgnore.lua", "DoNotDisturb.lua", "NameAlerts.lua", "WhisperConversations.lua", "FilterChat.lua", "FilterGuild.lua", "FriendsList.lua", "ChatManagement.lua", "SpamFilter.lua", "Minimap.lua", "Settings.lua", "ChatAccess.lua"}) do
     assert(loadfile("CommunicationToolsForever/" .. file))("CommunicationToolsForever", FC)
 end
 for _, f in ipairs(frames) do
@@ -89,9 +91,11 @@ assert(FC:IsBlacklisted("Alice-OtherRealm"), "Forever display suffix does not sp
 assert(not FC:AddBlacklistName("Alice-HomeRealm"), "Duplicate add")
 assert(FC:AddBlacklistName("Bob-Other Realm"))
 for event, filter in pairs(filters) do
+    if event ~= "CHAT_MSG_SYSTEM" and event ~= "CHAT_MSG_LOOT" then
     assert(filter({}, event, "message", "Bob-OtherRealm") == (event ~= "CHAT_MSG_BN_WHISPER"), event .. " filters blocked author where character ignore applies")
     assert(filter({}, event, "message", "Unknown-OtherRealm") == false, event .. " passes other author")
     assert(filter({}, event, "message", secret) == false, event .. " skips secret author")
+end
 end
 assert(filters.CHAT_MSG_WHISPER and filters.CHAT_MSG_CHANNEL and filters.CHAT_MSG_GUILD)
 assert(not filters.CHAT_MSG_WHISPER_INFORM, "Don't suppress outgoing whispers")
@@ -195,7 +199,7 @@ assert(FC:SetThanksTemplates(FC.defaultThanksTemplates))
 local editors, savePool = {}, nil
 for _, f in ipairs(frames) do
     if f.kind == "EditBox" and f.parent == FC.settingsPages.buffThanks.content and f.isBuffExclusions ~= true then editors[#editors + 1] = f end
-    if f.text == "Save messages" then savePool = f end
+    if f.text == "Save" and f.parent == FC.settingsPages.buffThanks.content then savePool = f end
 end
 assert(#editors == 4 and savePool)
 for index, editor in ipairs(editors) do editor:SetText(pool[index]) end
@@ -259,7 +263,7 @@ ignoreCard.configure.scripts.OnClick()
 assert(FC.currentSettingsPage == "extendedIgnore", "Disabled tools remain configurable")
 local backButton
 for _, f in ipairs(frames) do
-    if f.text == "Back to tools" and f.parent == FC.settingsPages.extendedIgnore.root then backButton = f end
+    if f.text == "Back" and f.parent == FC.settingsPages.extendedIgnore.root then backButton = f end
 end
 assert(backButton)
 backButton.scripts.OnClick()
@@ -271,7 +275,7 @@ assert(FC.currentSettingsPage == "doNotDisturb" and FC.settingsPages.doNotDistur
 local dndInputs, saveDND = {}, nil
 for _, f in ipairs(frames) do
     if f.kind == "EditBox" and f.parent == FC.settingsPages.doNotDisturb.content then dndInputs[#dndInputs + 1] = f end
-    if f.text == "Save DND settings" then saveDND = f end
+    if f.text == "Save" and f.parent == FC.settingsPages.doNotDisturb.content then saveDND = f end
 end
 assert(#dndInputs == 2 and saveDND)
 dndInputs[1]:SetText("Busy at the moment.")
@@ -499,6 +503,7 @@ FC.guildFilterEditor.input.scripts.OnEnterPressed()
 FC.guildFilterEditor.rows[2].mode.scripts.OnClick()
 assert(FC:GuildNameMatchesFilter("Olympus II") and FC.guildFilterEditor.input:GetText() == "")
 FC.guildFilterEditor.rows[2].remove.scripts.OnClick()
+FC.confirmation.accept.scripts.OnClick()
 assert(not FC:GuildNameMatchesFilter("Olympus II"))
 FC.buffExclusionEditor.input:SetText("Example Buff")
 FC.buffExclusionEditor.input.scripts.OnEnterPressed()
@@ -521,6 +526,7 @@ assert(not FC:IsGuildFiltered("Example Member", nil))
 FC:ShowSettingsPage("guildMembers")
 assert(FC.guildDirectoryButtons[1].guildName == "Directory Guild", "Keep empty guild accessible for restore")
 directoryButton.remove.scripts.OnClick()
+FC.confirmation.accept.scripts.OnClick()
 assert(#FC:GetGuildMemberDirectory() == 0 and #FC.db.filterGuild.guilds == 0, "Directory x removes exact guild and member data")
 FC:RestoreRemovedGuilds()
 assert(FC:GuildNameMatchesFilter("Directory Guild"))
@@ -577,3 +583,14 @@ GetNormalizedRealmName, GetRealmName = oldNormalized, oldRealm
 print("PASS: Forever whisper popup and legacy names work without display realm APIs")
 
 assert(loadfile("tests/test_race_thanks.lua"))(FC)
+
+assert(loadfile("tests/test_character_messages.lua"))(FC, frame)
+
+assert(loadfile("tests/test_ui_alignment.lua"))(FC, frame, "Forever")
+
+assert(loadfile("tests/test_minimap.lua"))("CommunicationToolsForever", FC)
+
+CreateFrame = frame
+assert(loadfile("tests/test_chat_management.lua"))(FC, "CommunicationToolsForever")
+
+assert(loadfile("tests/test_spam_filter.lua"))(FC)

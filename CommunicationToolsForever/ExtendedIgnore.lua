@@ -108,8 +108,8 @@ function FC:BuildExtendedIgnoreSettings(panel, top, text)
     reply:SetMaxBytes(230)
     local saveReply = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
     saveReply:SetPoint("TOPLEFT", 20, replyTop - 94)
-    saveReply:SetSize(160, 28)
-    saveReply:SetText("Save ignore reply")
+    saveReply:SetSize(160, 24); if FC.StyleAction then FC:StyleAction(saveReply) end
+    saveReply:SetText("Save")
     local replyFeedback = text("", "GameFontHighlightSmall", 20, replyTop - 136, 440)
     notify:SetScript("OnClick", function(self)
         FC.db.extendedIgnore.replyEnabled = self:GetChecked() == true
@@ -123,12 +123,16 @@ function FC:BuildExtendedIgnoreSettings(panel, top, text)
     saveReply:SetScript("OnClick", save)
     reply:SetScript("OnEnterPressed", save)
     reply:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
-    text("The checkbox applies immediately. Edit the message above and click Save ignore reply to save its text. Replies carry a [CT Ignore] label, at most once per sender per minute. Incoming messages stay hidden.",
+    text("The checkbox applies immediately. Edit the message above and click Save to save its text. Replies carry a [CT Ignore] label, at most once per sender per minute. Incoming messages stay hidden.",
         "GameFontHighlightSmall", 20, replyTop - 184, 440)
     function FC:RefreshIgnoreReplySettings()
         notify:SetChecked(self.db.extendedIgnore.replyEnabled)
         if not reply:HasFocus() then reply:SetText(self.db.extendedIgnore.replyMessage) end
     end
+    local cancel = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
+    cancel:SetSize(110, 24); if FC.StyleAction then FC:StyleAction(cancel) end; cancel:SetPoint("LEFT", saveReply, "RIGHT", 8, 0); cancel:SetText("Cancel")
+    cancel:SetScript("OnClick", function() reply:ClearFocus(); FC:RefreshIgnoreReplySettings(); replyFeedback:SetText("Unsaved reply changes cancelled.") end)
+    FC.ignoreReplyControls = {reply = reply, save = saveReply, cancel = cancel}
     self:RefreshIgnoreReplySettings()
     self:RefreshBlacklist()
     return -top + 560

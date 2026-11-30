@@ -8,13 +8,13 @@ A modular WoW: Forever addon with Buff Thanks, Extended Ignore, and Do Not Distu
 
 Copy the `CommunicationToolsForever` folder into your Forever client's `Interface/AddOns` directory, then restart the client or run `/reload`. The folder must directly contain `CommunicationToolsForever.toc`. Enable it in the character selection AddOns list. Interface 16001 targets the Forever beta; check ` /dump select(4, GetBuildInfo())` if your build marks it out of date.
 
-## Configure
+## Settings
 
 **Right-click the chat message area** (blank space or ordinary message text), or type `/ct`, to open the CommunicationTools Forever main tool menu. Right-clicking player names, item links, or chat tabs keeps their normal behavior. This shortcut also works in newly opened chat windows and pop-out whispers.
 
 Upgrading from the old folder: remove `ForeverCommunications` from your client's `Interface/AddOns` after copying in `CommunicationToolsForever`, so only one copy loads. To keep existing preferences, exit WoW first, back up the old `WTF/Account/<account>/SavedVariables/ForeverCommunications.lua`, and copy it to `CommunicationToolsForever.lua` in the same SavedVariables directory. The saved-variable identifier inside the file remains compatible. Without that copy, the renamed addon starts with defaults.
 
-The main menu follows HunterTools: a radio logo, version label, and separate tool cards. Each card has an **Enabled** checkbox and a **Configure** button. **Buff Thanks** opens its reply-channel and message-template page; **Extended Ignore** opens its blacklist page. Each page has **Back to tools**; the close button or Escape closes the window. Disabled tools remain configurable. Settings persist account-wide.
+The main menu follows HunterTools: a radio logo, version label, and separate tool cards. Each card has an **Enabled** checkbox and a **Settings** button. **Buff Thanks** opens its reply-channel and message-template page; **Extended Ignore** opens its blacklist page. Each page has **Back**; the close button or Escape closes the window. Disabled tools remain configurable. Settings persist account-wide.
 
 You can also use **Esc > Settings > AddOns > CommunicationTools Forever > Open CommunicationTools** to launch the menu.
 
@@ -32,7 +32,7 @@ Use `/ct` to open the settings panel. `/fc` and `/forevercomms` remain aliases. 
 
 ### Custom thank-you text
 
-Buff Thanks now provides a pool of **four configurable messages**, selected randomly for each thank-you. Your existing message becomes entry 1 on upgrade, with three default alternatives added. Edit the entries under **Buff Thanks > Configure** and click **Save messages**. Each nonblank entry must include `<buffname>` and `<buffername>`; blank entries are unused, and at least one must remain. Each entry has its own local preview. **Restore defaults** restores all four defaults.
+Buff Thanks now provides a pool of **four configurable messages**, selected randomly for each thank-you. Your existing message becomes entry 1 on upgrade, with three default alternatives added. Edit the entries under **Buff Thanks > Settings** and click **Save messages**. Each nonblank entry may include `<buffname>` and `<buffername>` (either, both, or neither); blank entries are unused, and at least one must remain. Each entry has its own local preview. **Restore defaults** restores all four defaults.
 
 Each used entry has an equal chance of selection; repeats are possible. Entries exceeding 255 bytes after real buff/player-name substitution are excluded from that selection. The pool works for whispers and /say and saves per character. `/ct preview` previews a random saved entry. Saving clears queued thanks so queued messages don't use obsolete wording.
 
@@ -50,7 +50,7 @@ Buff Thanks does not exclude spells based on your class, spellbook, or ability t
 
 Enable or disable **Extended Ignore** independently in the **Tools** list. It defaults to enabled with an empty blacklist. **Ctrl+Shift+left-click** a character's linked name in chat to add that character. This shortcut is inactive when the tool is disabled. Normal chat-link behavior can still occur after adding the name.
 
-Alternatively, choose **Extended Ignore > Configure** from the main menu, enter `Name` or `Name-Realm`, and click **Add to blacklist** or press Enter. A bare name means your current realm; matching ignores letter case and spaces in realm names. Use the full realm name for cross-realm characters. The paged list has a **Remove** button for each character.
+Alternatively, choose **Extended Ignore > Settings** from the main menu, enter `Name` or `Name-Realm`, and click **Add to blacklist** or press Enter. A bare name means your current realm; matching ignores letter case and spaces in realm names. Use the full realm name for cross-realm characters. The paged list has a **Remove** button for each character.
 
 Forever multi-part character names are supported, for example `Voljen Mindshaper` or `Voljen Mindshaper-RealmName`. Spaces between character-name parts are preserved, so a first name alone does not match a character with a surname.
 
@@ -58,11 +58,11 @@ The blacklist persists within this Forever ruleset and faction and is kept when 
 
 This is a local display filter. It doesn't change Blizzard's ignore list, erase old messages, suppress chat bubbles or messages displayed directly by other addons, or match Battle.net account identities to character names. Client-restricted messages whose sender data cannot be read may bypass addon filters.
 
-**Ignore notification:** blacklisted character whispers receive `[CT Ignore] You're on my ignore list. Your messages are not being read.` by default, at most once per sender per minute. In **Extended Ignore > Configure**, use **Enable auto-ignore reply** at the top to enable or disable notifications immediately. Edit the message below it and click **Save ignore reply** to save the text. Messages remain hidden. Automated CT messages, restricted data, self messages, and GM messages never trigger a notification. DND sends no additional reply or relay for a blacklisted sender. A global cap limits ignore replies to ten per ten seconds. Blizzard-native ignores may prevent whisper events from reaching the addon, in which case it cannot send a notification.
+**Ignore notification:** blacklisted character whispers receive `[CT Ignore] You're on my ignore list. Your messages are not being read.` by default, at most once per sender per minute. In **Extended Ignore > Settings**, use **Enable auto-ignore reply** at the top to enable or disable notifications immediately. Edit the message below it and click **Save ignore reply** to save the text. Messages remain hidden. Automated CT messages, restricted data, self messages, and GM messages never trigger a notification. DND sends no additional reply or relay for a blacklisted sender. A global cap limits ignore replies to ten per ten seconds. Blizzard-native ignores may prevent whisper events from reaching the addon, in which case it cannot send a notification.
 
 ### Do Not Disturb
 
-Open `/ct`, then **Do Not Disturb > Configure**. Enter your auto-response, optionally enable forwarding/referral and enter the other player's full name including their surname, then click **Save DND settings**. Enable the tool using its main-menu checkbox. DND and forwarding default to disabled; general preferences persist account-wide; the forwarding recipient stays within the current ruleset and faction.
+Open `/ct`, then **Do Not Disturb > Settings**. Enter your auto-response, optionally enable forwarding/referral and enter the other player's full name including their surname, then click **Save DND settings**. Enable the tool using its main-menu checkbox. DND and forwarding default to disabled; general preferences persist account-wide; the forwarding recipient stays within the current ruleset and faction.
 
 - **Relay incoming whispers** sends the other player a copy marked `[CT Forward] From Sender Name: ...`. Long messages split into chat-sized chunks without splitting UTF-8 characters. Chat links and texture markup are converted to plain text.
 - **Tell the sender to contact this player instead** appends `Please whisper Player Name.` to your auto-response without relaying the original message.
@@ -76,7 +76,7 @@ This tool handles character whispers only. It does not change Blizzard's `/dnd` 
 
 **Suppress popup in combat** is enabled by default. It prevents banners during combat and hides an existing banner when combat begins. Sound and local chat notices still follow their own settings. Disable this checkbox on the Name Alerts page if you want combat popups. The banner also has an X button for manual dismissal and expires after twelve seconds.
 
-Use `/ct` > **Name Alerts > Configure** to select full-name, first-name, or surname matching. The tool starts enabled with sound and an on-screen banner. Public, group, and guild/officer/community chat are monitored by default; character whispers are optional. The tool does not send messages to other players.
+Use `/ct` > **Name Alerts > Settings** to select full-name, first-name, or surname matching. The tool starts enabled with sound and an on-screen banner. Public, group, and guild/officer/community chat are monitored by default; character whispers are optional. The tool does not send messages to other players.
 
 Whole-word matching is the default, so `Ann!` matches Ann, but `banner` does not. Enable **Also match inside longer words** for substring matching. Matching uses the client's lowercase function and supports UTF-8 names; non-ASCII case folding depends on the client. Chat-link metadata, texture codes, and color codes are removed before matching.
 
@@ -103,7 +103,7 @@ Buff Thanks remains silent for the first five seconds after login, reload, or en
 9. Add a cooperating player's character through Extended Ignore, then have them send a whisper, say, and party or channel message. Confirm new messages are hidden across chat windows, including a new whisper window. Disable the tool and confirm messages return; re-enable it and remove the name to confirm removal. Test Ctrl+Shift+left-click, duplicate adds, cross-realm names, paging, and reload persistence.
 10. Right-click ordinary text or empty chat space; confirm CommunicationTools settings opens at the top. Confirm player-name and item-link menus and chat-tab right-click menus still work. Repeat in a newly opened chat window and a pop-out whisper.
 11. Log in and `/reload` while already buffed, wait beyond five seconds, and confirm no thanks for existing buffs. Have another player apply a different buff afterward and confirm one thanks. Test Seal of the Crusader â†’ Judgement â†’ Righteous Fury and inspect BugSack for the actual error trace if its alert plays.
-12. Configure and enable DND, then ask a cooperating player to whisper you. Check the custom response and one-minute reply cooldown. Test forwarding with another cooperating player, referral mode, optional hiding, blacklist exclusions, and disabling the tool. Confirm incoming forwarded messages do not bounce between two copies of the addon.
+12. Settings and enable DND, then ask a cooperating player to whisper you. Check the custom response and one-minute reply cooldown. Test forwarding with another cooperating player, referral mode, optional hiding, blacklist exclusions, and disabling the tool. Confirm incoming forwarded messages do not bounce between two copies of the addon.
 
 ## Automated checks
 
@@ -113,7 +113,7 @@ Buff Thanks remains silent for the first five seconds after login, reload, or en
 
 `Core.lua` owns saved settings, commands, and delivery. `BuffThanks.lua` registers an independent module in the private addon namespace; `Settings.lua` adds the main tool menu and separate settings pages. Future communication modules can share `FC:Deliver` and add their own configuration. No global namespace is used beyond WoW's saved-variable, slash-command, and named-button registrations.
 
-Tools register their name, description, `IsEnabled` getter and `SetEnabled` callback through `FC:RegisterTool` before the settings module initializes. The main menu builds an independent toggle and Configure button for each registered tool. Tools also provide a `settingsPage` key matching their dedicated page. The install folder is `CommunicationToolsForever`; the legacy saved-variable identifier remains unchanged.
+Tools register their name, description, `IsEnabled` getter and `SetEnabled` callback through `FC:RegisterTool` before the settings module initializes. The main menu builds an independent toggle and Settings button for each registered tool. Tools also provide a `settingsPage` key matching their dedicated page. The install folder is `CommunicationToolsForever`; the legacy saved-variable identifier remains unchanged.
 
 ## Acknowledgements
 
@@ -126,7 +126,7 @@ Thanks to **Fenty Od** for help with testing and ideas, **Proba Croisus** and **
 
 ## Whisper Conversations (next release)
 
-Open `/ct`, enable **Whisper Conversations**, and choose **Configure**. Choose a tabbed window or a separate window per person. In tabbed mode, **Detach** moves a chat into its own window; **Attach to tabs** returns it. Drag windows to move them and use the bottom-right grip to resize. Enter or **Send** submits a reply. Closing a window keeps its history; **Open conversations** in settings restores access. Incoming messages do not switch tabs while you are typing a reply.
+Open `/ct`, enable **Whisper Conversations**, and choose **Settings**. Choose a tabbed window or a separate window per person. In tabbed mode, **Detach** moves a chat into its own window; **Attach to tabs** returns it. Drag windows to move them and use the bottom-right grip to resize. Enter or **Send** submits a reply. Closing a window keeps its history; **Open conversations** in settings restores access. Incoming messages do not switch tabs while you are typing a reply.
 
 History persists within the current ruleset and faction across reloads/logouts, with 50, 100 (default), 250, or 500 messages per person and up to 40 recent people. The settings page includes a two-click **Clear all saved history** control. Normal chat whispers remain visible. Extended Ignore excludes blocked senders; DND hide suppresses automatic display. Combat suppression (enabled by default) records messages without opening windows. Disabling the tool hides its windows and pauses recording. Character whispers only; Battle.net conversations are not supported.
 
@@ -134,13 +134,13 @@ Buff Thanks settings include **Buffs excluded from thanks**. Enter one exact loc
 
 ## Filter Chat
 
-Open `/ct`, choose **Filter Chat > Configure**, and enter a word or phrase in **Words to trigger filter**. Click **Add term** or press Enter. Your terms appear below with an **×** button beside each one to delete it. Use the mouse wheel, scrollbar, or arrow buttons to browse longer lists. Adds and deletions save immediately; an empty list allows all messages. The tool card's **Enabled** checkbox pauses filtering while keeping your list.
+Open `/ct`, choose **Filter Chat > Settings**, and enter a word or phrase in **Words to trigger filter**. Click **Add term** or press Enter. Your terms appear below with an **×** button beside each one to delete it. Use the mouse wheel, scrollbar, or arrow buttons to browse longer lists. Adds and deletions save immediately; an empty list allows all messages. The tool card's **Enabled** checkbox pauses filtering while keeping your list.
 
 Matches ignore capitalization and include parts of longer words: `boost` also matches `boosting`. Entries are literal text, so punctuation does not act as a pattern. Select which chats to filter using the channel checkboxes. Trade has its own checkbox; for example, enable Trade and disable Guild and officer to allow the same words in guild chat. Channel selections also save immediately. Incoming messages in selected chats containing any entry are hidden. Matching whispers are excluded from new Whisper Conversations history, Name Alerts, and DND replies or forwarding. Previously saved history stays available. Settings persist account-wide.
 
 ## Filter Guild
 
-Open `/ct` and choose **Filter Guild > Configure**. Enter a guild name and click **Add guild** or press Enter. Choose **Exact / Partial** beside it, then click **Scan beside that guild entry** to find its online members. The top Scan button advances the full-list queue. Wait for results and at least five seconds between Scan clicks; continue until the scan reports complete. Browse the scrollable list and use **×** to delete entries; changes save immediately. Messages from identified members of those guilds are hidden across incoming player chat, including new Whisper Conversations messages and Name Alerts. DND replies and forwarding also skip them. Names match exactly by default, ignoring capitalization. Click **Exact / Partial** beside an individual guild entry to choose its matching mode. **Partial** matches literal parts: `Olympus` matches `OLYMPUS IX`, `Olympus II`, and `New Olympus`. This also applies to imported guild rosters. Delete an entry to allow its members again, or pause the tool using its Enabled checkbox.
+Open `/ct` and choose **Filter Guild > Settings**. Enter a guild name and click **Add guild** or press Enter. Choose **Exact / Partial** beside it, then click **Scan beside that guild entry** to find its online members. The top Scan button advances the full-list queue. Wait for results and at least five seconds between Scan clicks; continue until the scan reports complete. Browse the scrollable list and use **×** to delete entries; changes save immediately. Messages from identified members of those guilds are hidden across incoming player chat, including new Whisper Conversations messages and Name Alerts. DND replies and forwarding also skip them. Names match exactly by default, ignoring capitalization. Click **Exact / Partial** beside an individual guild entry to choose its matching mode. **Partial** matches literal parts: `Olympus` matches `OLYMPUS IX`, `Olympus II`, and `New Olympus`. This also applies to imported guild rosters. Delete an entry to allow its members again, or pause the tool using its Enabled checkbox.
 
 Membership is learned from players the client exposes, including targets, mouseovers, nameplates and group members, and saved within the current ruleset and faction between sessions without a five-minute expiry. Later observations update the saved guild, including when a character leaves a guild. Until then, the last observed membership is used. **Forget learned guilds** clears this learned data without removing your blacklist or imports. Unknown senders remain visible. WoW does not provide a complete membership roster for arbitrary guilds through this feature.
 
@@ -152,7 +152,7 @@ Imported rosters persist within the current ruleset and faction and identify lis
 
 ## Friends List
 
-Open `/ct` and choose **Friends List > Configure**. Pending requests show their type (WoW-only, BattleTag, or Real ID). **Approve** accepts the selected request and **Decline** rejects it. Approving a Real ID request shares your real name through Battle.net. Existing friends appear below the requests; use Previous/Next to browse either list. **Refresh** reads the current client lists.
+Open `/ct` and choose **Friends List > Settings**. Pending requests show their type (WoW-only, BattleTag, or Real ID). **Approve** accepts the selected request and **Decline** rejects it. Approving a Real ID request shares your real name through Battle.net. Existing friends appear below the requests; use Previous/Next to browse either list. **Refresh** reads the current client lists.
 
 **Remove** changes your actual WoW or Battle.net friend list. Click **Confirm remove** on the same friend to complete removal. **Mute** hides incoming player chat and whispers locally while preserving the friendship; **Unmute** allows messages again. CT Name Alerts, new Whisper Conversations history, and DND replies/forwarding also skip muted senders. Battle.net whispers are filtered by account identity, and other player chat is filtered when the client identifies the account or character. This does not change Battle.net blocking, voice chat, or messages in other applications.
 
@@ -195,3 +195,21 @@ Buff Thanks holds up to ten distinct thank-you messages during combat, keeping t
 **Thank players in instances** on the Buff Thanks page starts off. Enable it to allow thanks in instanced areas, including dungeons and raids. Outside instances, thanks continue normally. Changing this option clears pending thanks; queued delivery also checks the current instance setting before sending.
 
 Buff Thanks message templates save separately for each character. New character profiles start with four race-themed messages when the race is recognized. Existing customized messages are kept; Restore defaults loads your current race preset. Generic messages cover unknown races. Subsequent edits affect only that character. Other Buff Thanks preferences remain shared.
+
+Saved Buff Thanks characters: open /ct > Buff Thanks > Settings > Saved characters. The list shows message profiles in the current scope. Click Delete saved alt beside an inactive character, then review its named confirmation and choose Delete within ten seconds or Cancel. This removes only that profile's Buff Thanks messages; it does not delete a game character or unrelated settings/history. The current profile cannot be removed here; use Restore defaults for its messages. Logging into a removed toon creates a fresh profile. Older entries display a GUID until their next login records a name.
+
+Shared UI: tool cards use Settings; page Back navigation is beside the header. Exclusive choices use radio controls. Staged message/DND/reply text has Save and Cancel. Search filters list views without changing saved records. Destructive actions open a named confirmation with Cancel and an action-specific button. Guild-member Remove still creates an allow-through exception. Conversation Close still retains history; Remove opens deletion confirmation. Existing slash commands and combat safeguards remain in effect.
+
+Minimap launcher: the main window header has a Minimap button page. Show minimap button controls visibility; The dark inline shape dropdown offers Square and Round independently of the map; its anchored radio menu closes on selection, outside click or Escape. Square is the default and a new launcher starts hidden. Click either mouse button to open the main menu; drag the launcher around the minimap to save its position. Visibility, angle and shape are shared general preferences within that edition. Clicks/dragging pause during combat. Both shapes use an icon-only frameless appearance. Round masks the icon/highlight where supported and rejects corner clicks; unsupported mask APIs retain the unframed icon.
+
+The launcher matches CraftingTools' compact 30x30 footprint with a 20x20 branded icon. Ordinary left-button drag repositions it; Shift is not required. Release saves the rim position without opening the menu. Saved visibility and position remain intact.
+
+## Chat Management and Spam Filter
+
+Open `/ct` and choose **Chat Management** at the top of the toolbox. Checked means visible; uncheck a chat type or channel to hide its incoming messages in WoW chat windows while remaining joined. Existing chat-tab subscriptions and other filters still apply; checking a box does not override them. These visibility switches do not disable CommunicationTools whisper history, popups, or alerts. Use their individual settings for those features.
+
+**Join** and **Leave** change public/custom channel membership for the current character. Enter a channel name to join, or use its row button. Left channels remain listed so you can rejoin; remembered names are isolated by character and, in Forever, ruleset/faction. WoW handles actual membership persistence and channel availability. Joining does not uncheck a saved hidden setting. Password-protected channels can be joined with WoW's `/join` command; passwords are not stored by this addon. Guild, party, raid and whisper rows only offer visibility. Search finds both chat types and remembered channels; scroll to reach the full list.
+
+Choose **Spam Filter** at the top of the toolbox. Enable **Guild ads**, **Crafting ads**, or both. Both start off. Public/custom channels are selected by default; opt into guild, group, local, whisper or community filtering separately. Select an ad category in **Edit phrases for**, then add a phrase with Enter or remove it with the x. Phrases match literal text without regard to capitalization, including inside longer text. Review them for your community's wording; this is phrase matching, not automatic understanding of every advertisement. Empty phrase lists hide nothing. Spam filtering also prevents matching whispers/name alerts from opening through the existing filter checks.
+
+Spam Filter broad matching: enable Guild ads and optionally Block any message with <Guild Name> to hide tagged messages like <Smooth Operators>. Enable Crafting ads and optionally Block any profession listing or link to hide trade links and bracketed profession labels, including [Enchanting] and [Alchemy: Transmute: Arcanite]. Bracket-label matching recognizes English profession names; native trade links are language independent. Both broad options start off, obey the selected chat scopes, and can hide ordinary discussion containing those listings. Empty phrase lists allow everything only when the broad option is also off.

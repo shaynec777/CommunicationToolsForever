@@ -32,6 +32,7 @@ for _, f in ipairs(frames) do
     if f.events.PLAYER_REGEN_ENABLED then events = f end
     if f.scripts.OnClick then button = f end
 end
+button = FC.thanksQueueControls and FC.thanksQueueControls.send or button
 local function fire(e) events.scripts.OnEvent(events, e) end
 local function tick() local fn = table.remove(timers, 1); assert(fn); fn() end
 combat = true; fire("PLAYER_REGEN_DISABLED")

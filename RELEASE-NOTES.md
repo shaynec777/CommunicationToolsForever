@@ -1,10 +1,13 @@
-# CommunicationTools Forever 0.10.18
+# CommunicationTools Forever 0.10.25
 
-- Add four race-themed Buff Thanks messages for 27 recognized races, including Night Elf and High Order Skyborne. New profiles choose their race automatically; Restore defaults reloads that race set. Existing customized messages remain intact.
-- Save Buff Thanks messages per character. Other general preferences stay shared; original account messages remain preserved.
-- Separate Forever whisper histories, player-name lists, forwarding targets and guild membership records by verified ruleset and faction, including RP-PvP, while preserving shared settings, filter words and guild rules.
-- Add Renew and Regrowth to healing exclusions and repair migrated exclusion lists without removing custom entries.
-- Fix Forever whisper-name handling when display-realm APIs are unavailable. Preserve Classic's realm-qualified name handling.
-- Add /ct whisperdiagnosis for session-only popup decisions without message text or sender names. /ct, /fc and /forevercomms open CommunicationTools.
+- Add Chat Management: hide incoming chat types/channels while staying joined, or join and leave public/custom channels. Remember channel names per character/context.
+- Add opt-in guild and crafting Spam Filters with editable phrases, chat scopes, broad <Guild Name> tag matching and profession-listing/link matching.
+- Fix category dropdown selection in scrolling settings pages.
+- Add searchable saved Buff Thanks profiles and named confirmation before deleting an inactive message profile; preserve unrelated data and shared preferences.
+- Align settings pages, list controls, Save/Cancel actions and destructive confirmations with native WoW controls.
+- Add an optional frameless draggable minimap launcher with persistent Show minimap button and Square/Round artwork choices; match LibDBIcon rim geometry.
+- Retain racial and per-character messages, combat-buffered thanks, healing exclusions, whisper history, keyword and guild-member filters, scans/imports, friend controls and existing data boundaries.
 
-Stable Release. Both editions passed Lua 5.1 regression tests and archive verification. User testing confirmed race defaults, per-character saving and available healing-exclusion cases.
+Validation: Forever Lua 5.1 regression suites and legacy-data retention fixtures passed, including 3,360 geometry comparisons against installed LibDBIcon reference code. The user confirmed broad guild-tag and profession-listing filters in game. Installed package files were verified and SavedVariables preserved. Native selector behavior after the popup fix remains a live retest item.
+
+Stable Forever release. Classic Era is not part of this publication.
