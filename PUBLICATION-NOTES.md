@@ -33,3 +33,12 @@ At user request, existing 0.10.9 Classic and Forever GitHub releases were promot
 Both stable GitHub releases are live at source commit 2d2acc513e9251c1985a9872ba8288f12bafcc0a, tags v0.10.18 and classic-v0.10.18. GitHub asset digests and both CurseForge CDN ZIP digests match the verified local packages. Both Lua 5.1 suites and archive checks passed. User confirmed live race defaults, per-toon saving and available healing-exclusion cases.
 
 CurseForge Forever file 9807935: Release, Under Review. Classic file 9807940: Release, Approved. Automatic publication after approval selected for both; no Forever approval claimed. Both project descriptions updated to 0.10.18 and retain the requested opening line. Verification used the built-in browser; local JSON receipts are under releases/. Installed runtime code remains the tested 0.10.18; release archive updates were documentation only.
+
+
+# Forever 0.10.25 publication - November 30, 2026
+
+Forever only: stable GitHub release v0.10.25 at source commit 6731457e3586f48ec16741ff0068e5bbe1a06b0b. Remote main/tag refs and GitHub asset digest verified. CurseForge file 9932696 is Release, Under Review, with automatic publication after approval. CDN ZIP SHA256 equals the GitHub/local archive: 46199872929404f13cc26df05bae0379a5847dd616f43fed69e67555012f3d80. No moderation approval claimed.
+
+The public project description was saved and visibly read back in the built-in browser, with recent published release highlights, a complete feature list, setup, chat/spam behavior, detailed optional guild imports, saved-profile controls, compatibility and existing credits. Keyword, guild-member and opt-in ad filtering remain distinct. The requested politics/Murloc opening is retained. CURSEFORGE-DESCRIPTION.md records the text.
+
+Forever Lua 5.1 regression and package checks passed, including legacy data retention and 3,360 reference geometry comparisons. Exact release package reinstalled at E:/World of Warcraft/_forever_/Interface/AddOns/CommunicationToolsForever; all 22 files verified, two live SavedVariables files unchanged. User confirmed broad guild/profession filters in game; no WoW control performed. Classic source changes remain local/uncommitted and no Classic package, tag, project description or release was published in this task. Receipts are under releases/.
