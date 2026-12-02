@@ -3,12 +3,12 @@ local module = {}
 FC.modules[#FC.modules + 1] = module
 
 local function lower(value) return (strlower or string.lower)(value) end
-local function parse(value)
+local function parse(value, preserveSpaces)
     if type(value) ~= "string" or #value > 4000 then return nil, "Use at most 4000 bytes." end
     local entries, seen = {}, {}
     for line in value:gmatch("[^\r\n]+") do
-        line = line:match("^%s*(.-)%s*$")
-        if line ~= "" then
+        if not preserveSpaces then line = line:match("^%s*(.-)%s*$") end
+        if line:find("%S") then
             if line:find("[%c|]") then return nil, "Use plain text without chat formatting codes." end
             local key = lower(line)
             if not seen[key] then entries[#entries + 1] = line; seen[key] = true end
@@ -18,20 +18,20 @@ local function parse(value)
 end
 
 function FC:SetChatFilterKeywords(value)
-    local entries, reason = parse(value)
+    local entries, reason = parse(value, self.db.filterChat.preserveSpaces)
     if not entries then return false, reason end
     self.db.filterChat.keywords = entries
     return true, "Chat blacklist saved."
 end
 
-local function term(value)
+local function term(value, preserveSpaces)
     if not FC:IsPublic(value) or type(value) ~= "string" or value:find("[%c|]") then return nil, "Enter one plain-text word or phrase." end
-    value = value:match("^%s*(.-)%s*$")
-    if value == "" then return nil, "Enter a word or phrase to add." end
+    if not preserveSpaces then value = value:match("^%s*(.-)%s*$") end
+    if not value:find("%S") then return nil, "Enter a word or phrase to add." end
     return value
 end
 function FC:AddChatFilterKeyword(value)
-    local keyword, reason = term(value)
+    local keyword, reason = term(value, self.db.filterChat.preserveSpaces)
     if not keyword then return false, reason end
     local entries = {}
     for _, existing in ipairs(self.db.filterChat.keywords) do
@@ -39,13 +39,15 @@ function FC:AddChatFilterKeyword(value)
         entries[#entries + 1] = existing
     end
     entries[#entries + 1] = keyword
-    local ok, errorMessage = self:SetChatFilterKeywords(table.concat(entries, "\n"))
+    local parsed, errorMessage = parse(table.concat(entries, "\n"), true)
+    local ok = parsed ~= nil
+    if ok then self.db.filterChat.keywords = parsed end
     if not ok then return false, errorMessage end
     if self.RefreshFilterChatSettings then self:RefreshFilterChatSettings() end
     return true, "Added: " .. keyword
 end
 function FC:RemoveChatFilterKeyword(value)
-    local keyword, reason = term(value)
+    local keyword, reason = term(value, true)
     if not keyword then return false, reason end
     for index, existing in ipairs(self.db.filterChat.keywords) do
         if lower(existing) == lower(keyword) then
@@ -85,12 +87,19 @@ end
 function FC:BuildFilterChatSettings(panel, text)
     local editor = self:CreateEntryEditor(panel, text, {
         caption = "Words to trigger filter", addLabel = "Add term", countLabel = "Filter terms",
-        help = "Add a word or phrase. Matches ignore capitalization and include parts of longer words. Press Enter to keep adding; use the scrollbar or mouse wheel to browse.",
+        Display = function(value) return value and ("[" .. value .. "]") or "" end,
+        help = "Brackets show term boundaries; they are not matched. Add a word or phrase. Matches ignore capitalization and include parts of longer words. Press Enter to keep adding; use the scrollbar or mouse wheel to browse.",
         GetEntries = function() return FC.db.filterChat.keywords end,
         Add = function(value) return FC:AddChatFilterKeyword(value) end,
         Remove = function(value) return FC:RemoveChatFilterKeyword(value) end,
     })
     self.chatFilterEditor = editor
+    local preserve = CreateFrame("CheckButton", nil, panel, "UICheckButtonTemplate")
+    preserve:SetPoint("TOPLEFT", 16, -404); preserve:SetSize(24,24)
+    local preserveLabel=preserve:CreateFontString(nil,"ARTWORK","GameFontHighlight")
+    preserveLabel:SetPoint("LEFT",preserve,"RIGHT",4,0);preserveLabel:SetText("Keep leading and trailing spaces in new terms")
+    preserve:SetScript("OnClick",function(self) FC.db.filterChat.preserveSpaces=self:GetChecked()==true end)
+    self.chatFilterPreserveSpaces=preserve
     text("Filter these chats", "GameFontNormal", 20, -442, 440)
     local checks = {}
     for index, entry in ipairs(scopes) do
@@ -106,6 +115,7 @@ function FC:BuildFilterChatSettings(panel, text)
     end
     text("Adds, deletions and channel choices save immediately, account-wide. Use \195\151 to delete a term. Restricted messages are not inspected.", "GameFontHighlightSmall", 20, -604, 440)
     function FC:RefreshFilterChatSettings()
+        preserve:SetChecked(self.db.filterChat.preserveSpaces==true)
         for key, check in pairs(checks) do check:SetChecked(self.db.filterChat.scopes[key]) end
         editor.Refresh()
     end
@@ -116,6 +126,7 @@ end
 function module:Initialize()
     if type(FC.db.filterChat) ~= "table" then FC.db.filterChat = {} end
     local settings = FC.db.filterChat
+    if type(settings.preserveSpaces) ~= "boolean" then settings.preserveSpaces = false end
     if type(settings.enabled) ~= "boolean" then settings.enabled = true end
     if type(settings.scopes) ~= "table" then settings.scopes = {} end
     for _, entry in ipairs(scopes) do if type(settings.scopes[entry[1]]) ~= "boolean" then settings.scopes[entry[1]] = true end end
@@ -125,7 +136,7 @@ function module:Initialize()
             if type(value) == "string" then valid[#valid + 1] = value end
         end
     end
-    settings.keywords = parse(table.concat(valid, "\n")) or {}
+    settings.keywords = parse(table.concat(valid, "\n"), true) or {}
     FC:RegisterTool({
         name = "Filter Chat", settingsPage = "filterChat",
         description = "Hide messages containing blacklisted keywords or phrases.",

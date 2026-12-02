@@ -75,3 +75,9 @@ Created with OpenAI Codex under the author's direction and in-game testing. The 
 Thanks to **Fenty Od** for testing and ideas, **Proba Croisus** and **Nefas Aeternum** for help with testing, and **Garok Shrike** for suggestions.
 
 MIT licensed. No Blizzard affiliation or endorsement is implied.
+
+## Buff Thanks session trace
+
+Buff Thanks always saves a timestamped trace under ForeverCommunicationsDB.buffThanksTraceV1 in CommunicationToolsForever.lua SavedVariables. A fresh character login clears the previous trace; /reload and zone changes retain it. The latest 500 distinct consecutive decisions are kept, with repeats counted. The trace includes buff/caster names and send decisions, not complete whisper text. /ct bufflog displays the latest twenty entries. /ct diagnosis still shows recent decisions; /ct debug off stops live chat printing without stopping the saved trace. WoW writes SavedVariables on logout or UI reload; reload after reproducing a problem to make the trace available on disk, and avoid a fresh login before it is read. A WoW outgoing echo confirms only the outgoing event, not receipt or reading by another player. No echo after ten seconds is recorded as unconfirmed; there is no automatic retry.
+
+Filter Chat: Keep leading and trailing spaces in new terms preserves spaces exactly when checked. It starts off and affects new entries only; existing terms are never rewritten when toggled. Terms appear in display-only brackets, so [MAGA ] shows a trailing space and [ MAGA ] shows both. Re-add an existing term if you want different spacing, then remove the old entry. Literal spaces are not word boundaries: a leading space will not match the beginning of a message, and a trailing space will not match its end or punctuation. Matching still ignores capitalization.

@@ -1,3 +1,16 @@
+# 0.10.27 - December 2, 2026
+
+- Add Filter Chat > Keep leading and trailing spaces in new terms, off by default. Preserve the exact spaces when enabled, including after reload.
+- Show terms inside display-only brackets so leading/trailing spaces are visible. Keep existing entries unchanged when switching the option, and remove entries by their exact saved text.
+- Reject whitespace-only entries and retain literal case-insensitive matching and existing chat scopes.
+
+# 0.10.26 - November 30, 2026
+
+- Save a bounded 500-entry Buff Thanks decision trace in buffThanksTraceV1, with timestamps and repeat counts. Clear the trace on fresh character login; retain it across UI reload and zone/instance transitions.
+- Track WoW outgoing-whisper confirmations, matching recipient and message; report a missing echo after ten seconds without automatically retrying.
+- Add /ct bufflog to show the latest twenty saved trace entries. WoW writes SavedVariables at logout or reload; the addon does not write arbitrary standalone files.
+- Keep tracing quiet during normal use and preserve existing settings, histories and character records. Outgoing confirmation is not proof of recipient receipt or reading; the cause of the reported missing live whisper remains unproven.
+
 # 0.10.25 - November 30, 2026
 
 - Fix inline dropdown selection inside scrolling settings pages by hosting the anchored popup outside the scroll child, retaining parent-close, outside-click and Escape dismissal.

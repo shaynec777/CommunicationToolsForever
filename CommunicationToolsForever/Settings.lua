@@ -176,7 +176,7 @@ function FC:CreateEntryEditor(parent, label, config)
         empty:SetShown(#keywords == 0)
         for index, row in ipairs(rows) do
             row.keyword = keywords[offset + index]
-            row.label:SetText(row.keyword or "")
+            row.label:SetText(config.Display and config.Display(row.keyword) or (row.keyword or ""))
             row.remove:SetShown(row.keyword ~= nil)
             if row.scan then row.scan:SetShown(row.keyword ~= nil) end
             if row.mode then
