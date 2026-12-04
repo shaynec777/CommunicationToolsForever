@@ -67,7 +67,14 @@ function FC:BuildThanksCharactersSettings(panel, text)
     local search
     search = FC:CreateSearch(panel, 20, -126, 415, function() if FC.RefreshThanksCharactersSettings then FC:RefreshThanksCharactersSettings() end end)
     FC.thanksCharacterSearch = search
-    local count = text("", "GameFontNormal", 20, -210, 440)
+    local count = text("", "GameFontNormal", 20, -210, 246)
+    if ToolsAltDeletion then
+        local deleteAll = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
+        deleteAll:SetSize(158, 24)
+        deleteAll:SetPoint("TOPLEFT", 277, -203)
+        deleteAll:SetText("Delete from all Tools")
+        deleteAll:SetScript("OnClick", function(self) ToolsAltDeletion.Open(self) end)
+    end
     local scroll = CreateFrame("ScrollFrame", nil, panel, "UIPanelScrollFrameTemplate")
     scroll:SetPoint("TOPLEFT", 20, -244); scroll:SetSize(415, 270)
     local child = CreateFrame("Frame", nil, scroll); child:SetSize(410, 270); scroll:SetScrollChild(child)

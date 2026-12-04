@@ -2,7 +2,7 @@
 
 ## New features and changes
 
-- **0.10.29:** Invite Control can reject guild and party invites independently, with separate optional custom whisper replies. Both rejection options start off. This update also adds one-click conversation removal, optional preservation of spaces at the edges of filter terms, and a saved Buff Thanks session trace.
+- **0.10.30:** Invite Control can reject guild and party invites independently, with separate optional custom whisper replies. Both rejection options start off. This update also adds one-click conversation removal, optional preservation of spaces at the edges of filter terms, and a saved Buff Thanks session trace.
 - **0.10.25:** Chat Management lets you hide individual chat types and channels while staying joined, or join and leave public/custom channels. The new opt-in Spam Filter has separate guild-ad and crafting-ad switches, editable phrases, chat choices, and options to hide messages containing `<Guild Name>` tags or profession listings and links. Saved Buff Thanks profiles now have searchable character controls and confirmed deletion of inactive profiles. The menus use consistent WoW controls, and the optional draggable minimap icon offers Square or Round artwork.
 - **0.10.18:** Four race-themed starting thank-you messages, per-character message saving, and shared general preferences with Forever character records kept within their ruleset and faction.
 - **0.10.9:** Buff Thanks can hold thank-you whispers during combat until afterward, with an instance option that starts off.
@@ -25,6 +25,7 @@
 - **Chat Management:** control incoming chat visibility independently of membership, with separate Join and Leave actions for public and custom channels.
 - **Invite Control:** automatically decline guild or party invites, with independent switches and optional editable whisper replies.
 - **Friends List:** approve or decline available friend requests, remove friends, and locally mute or unmute them without removing them.
+- **Delete from all Tools:** review and remove verified offline-character records across enabled Tools addons in the current ruleset, while keeping unverified legacy records.
 - **Saved message profiles:** search saved Buff Thanks characters and delete an inactive character's message profile after confirmation, while keeping unrelated settings and history.
 - **Minimap launcher:** show or hide a compact radio icon, choose Square or Round artwork, and drag it around the minimap to save its position.
 - **Settings and navigation:** open `/ct` or right-click ordinary chat text or blank space for separate tool pages, searchable lists, 80% opaque dark windows, and Save/Cancel controls for staged text edits.

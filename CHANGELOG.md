@@ -1,3 +1,7 @@
+# 0.10.30 - December 4, 2026
+
+- Publish Invite Control and changes since 0.10.25 while retaining the remote suite saved-alt deletion integration.
+
 # 0.10.29 - December 3, 2026
 
 - Add Invite Control to the main header, with independent Reject guild invites and Reject party invites switches, both off by default.

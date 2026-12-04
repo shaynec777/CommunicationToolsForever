@@ -1,4 +1,4 @@
-# CommunicationTools Forever 0.10.29
+# CommunicationTools Forever 0.10.30
 
 - Add Invite Control: independently reject incoming guild and party invitations, both off by default.
 - Give each invite type an optional custom 1-255-byte whisper reply with Save/Cancel; rate-limit replies to once per player per minute and ten per ten seconds.

@@ -2,7 +2,7 @@
 ## Title: CommunicationTools Forever
 ## Notes: Buff Thanks, Extended Ignore, Do Not Disturb, Name Alerts, Whisper Conversations, Filter Chat, Filter Guild, and Friends List.
 ## Author: shaynec777
-## Version: 0.10.29
+## Version: 0.10.30
 ## SavedVariables: ForeverCommunicationsDB
 
 Core.lua
@@ -23,3 +23,4 @@ InviteControl.lua
 Minimap.lua
 Settings.lua
 ChatAccess.lua
+SuiteAltDeletion.lua

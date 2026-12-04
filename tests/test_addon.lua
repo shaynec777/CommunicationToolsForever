@@ -1,3 +1,5 @@
+StaticPopupDialogs = {}
+IsLoggedIn = function() return false end
 local frames, filters, callbacks = {}, {}, {}
 local ctrl, shift = false, false
 local secret = {}
@@ -76,7 +78,7 @@ hooksecurefunc = function(name, callback) hooks[name] = callback end
 FCF_OpenNewWindow = function() end
 FCF_OpenTemporaryWindow = function() end
 local FC = {}
-for _, file in ipairs({"Core.lua", "Interface.lua", "RaceThanks.lua", "CharacterMessages.lua", "BuffThanks.lua", "ExtendedIgnore.lua", "DoNotDisturb.lua", "NameAlerts.lua", "WhisperConversations.lua", "FilterChat.lua", "FilterGuild.lua", "FriendsList.lua", "ChatManagement.lua", "SpamFilter.lua", "InviteControl.lua", "Minimap.lua", "Settings.lua", "ChatAccess.lua"}) do
+for _, file in ipairs({"Core.lua", "Interface.lua", "RaceThanks.lua", "CharacterMessages.lua", "BuffThanks.lua", "ExtendedIgnore.lua", "DoNotDisturb.lua", "NameAlerts.lua", "WhisperConversations.lua", "FilterChat.lua", "FilterGuild.lua", "FriendsList.lua", "ChatManagement.lua", "SpamFilter.lua", "InviteControl.lua", "Minimap.lua", "Settings.lua", "ChatAccess.lua", "SuiteAltDeletion.lua"}) do
     assert(loadfile("CommunicationToolsForever/" .. file))("CommunicationToolsForever", FC)
 end
 for _, f in ipairs(frames) do
