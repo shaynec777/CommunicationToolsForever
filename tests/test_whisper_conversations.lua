@@ -164,8 +164,7 @@ for _, b in ipairs(j.frames) do
 end
 assert(deleteFirst, "Every tab has an adjacent delete button")
 deleteFirst.scripts.OnClick(deleteFirst)
-assert(j.fc.confirmation, "Deletion requires named confirmation")
-j.fc.confirmation.accept.scripts.OnClick()
+assert(not j.fc.confirmation, "Single-conversation deletion takes one click without confirmation")
 assert(not j.fc.db.whisperConversations.history["first person"] and not oldWindow:IsShown())
 assert(j.fc.db.whisperConversations.history["second person"], "Deleting one chat preserves others")
 j.fc:DeleteWhisperConversation("second person")

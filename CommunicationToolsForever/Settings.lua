@@ -176,7 +176,7 @@ function FC:CreateEntryEditor(parent, label, config)
         empty:SetShown(#keywords == 0)
         for index, row in ipairs(rows) do
             row.keyword = keywords[offset + index]
-            row.label:SetText(row.keyword or "")
+            row.label:SetText(config.Display and config.Display(row.keyword) or (row.keyword or ""))
             row.remove:SetShown(row.keyword ~= nil)
             if row.scan then row.scan:SetShown(row.keyword ~= nil) end
             if row.mode then
@@ -279,6 +279,13 @@ function module:Initialize()
     FC.spamFilterButton = spamNav
     local function spamText(value, font, x, y, width) return label(spamFilter.content, value, font, x, y, width) end
     spamFilter.content:SetHeight(FC:BuildSpamFilterSettings(spamFilter.content, spamText))
+    local invites = page("inviteControl", "Invite Control", 550, 660)
+    local inviteNav = CreateFrame("Button", nil, main.root, "UIPanelButtonTemplate")
+    inviteNav:SetSize(108,24);inviteNav:SetPoint("RIGHT",spamNav,"LEFT",-8,0);inviteNav:SetText("Invite Control");FC:StyleAction(inviteNav)
+    inviteNav:SetScript("OnClick",function() FC:ShowSettingsPage("inviteControl") end)
+    FC.inviteControlButton=inviteNav
+    local function inviteText(value,font,x,y,width) return label(invites.content,value,font,x,y,width) end
+    invites.content:SetHeight(FC:BuildInviteControlSettings(invites.content,inviteText))
     local buff = page("buffThanks", "Buff Thanks settings", 550, 660)
     local thanksCharacters = page("thanksCharacters", "Saved Buff Thanks characters", 550, 660)
     local ignore = page("extendedIgnore", "Extended Ignore settings", 550, 660)
@@ -477,6 +484,7 @@ function module:Initialize()
             if not editor:HasFocus() then editor:SetText(self.db.thanksTemplates[index] or "") end
         end
         exclusionEditor.Refresh()
+        self:RefreshInviteControlSettings()
         self:RefreshSpamFilterSettings()
         self:RefreshChatManagementSettings()
         self:RefreshMinimapSettings()

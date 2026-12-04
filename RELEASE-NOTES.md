@@ -1,13 +1,11 @@
-# CommunicationTools Forever 0.10.25
+# CommunicationTools Forever 0.10.29
 
-- Add Chat Management: hide incoming chat types/channels while staying joined, or join and leave public/custom channels. Remember channel names per character/context.
-- Add opt-in guild and crafting Spam Filters with editable phrases, chat scopes, broad <Guild Name> tag matching and profession-listing/link matching.
-- Fix category dropdown selection in scrolling settings pages.
-- Add searchable saved Buff Thanks profiles and named confirmation before deleting an inactive message profile; preserve unrelated data and shared preferences.
-- Align settings pages, list controls, Save/Cancel actions and destructive confirmations with native WoW controls.
-- Add an optional frameless draggable minimap launcher with persistent Show minimap button and Square/Round artwork choices; match LibDBIcon rim geometry.
-- Retain racial and per-character messages, combat-buffered thanks, healing exclusions, whisper history, keyword and guild-member filters, scans/imports, friend controls and existing data boundaries.
+- Add Invite Control: independently reject incoming guild and party invitations, both off by default.
+- Give each invite type an optional custom 1-255-byte whisper reply with Save/Cancel; rate-limit replies to once per player per minute and ten per ten seconds.
+- Add one-click Remove for individual tabbed and detached conversations; keep confirmation for clearing all history.
+- Add optional leading/trailing-space preservation for new Filter Chat terms, with visible bracket boundaries and unchanged existing entries.
+- Save a bounded Buff Thanks trace that clears on character login and survives UI reload, plus outgoing-whisper confirmation tracking and /ct bufflog.
 
-Validation: Forever Lua 5.1 regression suites and legacy-data retention fixtures passed, including 3,360 geometry comparisons against installed LibDBIcon reference code. The user confirmed broad guild-tag and profession-listing filters in game. Installed package files were verified and SavedVariables preserved. Native selector behavior after the popup fix remains a live retest item.
+Validation: Forever regression, legacy-data retention, invite/reply API mocks, filter spacing, conversation deletion and trace tests passed. Actual invite handling and the cause of the previously reported missing Buff Thanks whisper still require in-game confirmation.
 
-Stable Forever release. Classic Era is not part of this publication.
+Stable Forever release. Classic is not part of this publication.

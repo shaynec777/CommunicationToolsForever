@@ -1,3 +1,29 @@
+# 0.10.29 - December 3, 2026
+
+- Add Invite Control to the main header, with independent Reject guild invites and Reject party invites switches, both off by default.
+- Provide separate editable 1-255-byte auto-whisper replies, optional per invite type, with Save/Cancel. Enabled rejection applies to all inviters, including friends.
+- Limit replies to once per inviter per minute and ten per ten seconds; decline actions do not send group/guild chat or alter existing memberships.
+- Use the native decline actions and dismiss the matching invite UI only after an action request succeeds. Missing/blocked actions leave the normal dialog available.
+
+# 0.10.28 - December 2, 2026
+
+- Delete a single whisper conversation with one click on Remove beside its tab, without a confirmation dialog.
+- Add the same Remove action to detached conversation windows. Remove deletes only that conversation's history and draft; Close retains history.
+- Keep confirmation for clearing all saved conversations, along with existing scope, combat and unrelated-data behavior.
+
+# 0.10.27 - December 2, 2026
+
+- Add Filter Chat > Keep leading and trailing spaces in new terms, off by default. Preserve the exact spaces when enabled, including after reload.
+- Show terms inside display-only brackets so leading/trailing spaces are visible. Keep existing entries unchanged when switching the option, and remove entries by their exact saved text.
+- Reject whitespace-only entries and retain literal case-insensitive matching and existing chat scopes.
+
+# 0.10.26 - November 30, 2026
+
+- Save a bounded 500-entry Buff Thanks decision trace in buffThanksTraceV1, with timestamps and repeat counts. Clear the trace on fresh character login; retain it across UI reload and zone/instance transitions.
+- Track WoW outgoing-whisper confirmations, matching recipient and message; report a missing echo after ten seconds without automatically retrying.
+- Add /ct bufflog to show the latest twenty saved trace entries. WoW writes SavedVariables at logout or reload; the addon does not write arbitrary standalone files.
+- Keep tracing quiet during normal use and preserve existing settings, histories and character records. Outgoing confirmation is not proof of recipient receipt or reading; the cause of the reported missing live whisper remains unproven.
+
 # 0.10.25 - November 30, 2026
 
 - Fix inline dropdown selection inside scrolling settings pages by hosting the anchored popup outside the scroll child, retaining parent-close, outside-click and Escape dismissal.

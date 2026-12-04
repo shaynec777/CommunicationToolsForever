@@ -151,6 +151,8 @@ local function thank(aura)
         local result = FC:Deliver(message, target)
         if result == "queued" then
             note("Queued thanks for " .. spell .. " to " .. target .. " until you finish typing or leave combat.")
+        elseif result == "confirmed" then
+            note("WoW confirmed thanks for " .. spell .. " to " .. target .. ".")
         elseif result ~= "failed" and result ~= "cancelled" and result ~= "expired" then
             note("Requested thanks for " .. spell .. " to " .. target .. " via " .. FC.db.channel .. (FC.db.channel == "SAY" and " (click send button)." or "; delivery not yet confirmed."))
         end
@@ -194,11 +196,17 @@ function module:Initialize()
     frame:RegisterUnitEvent("UNIT_AURA", "player")
     local function onEvent(_, event, unit, update)
         if event == "PLAYER_LEAVING_WORLD" then
+            note("Leaving world: pending thanks cancelled; trace retained until next character login.")
             generation = generation + 1
             ready, worldEntered = false, false
             FC:ClearQueue()
             return
         elseif event == "PLAYER_ENTERING_WORLD" then
+            if FC.StartBuffThanksTrace then
+                FC:StartBuffThanksTrace(unit==true)
+                if unit==true then note("New character login: previous Buff Thanks trace cleared.")
+                elseif update==true then note("UI reload: saved Buff Thanks trace retained.") end
+            end
             generation = generation + 1
             local currentGeneration = generation
             ready, worldEntered = false, true
@@ -240,5 +248,5 @@ function module:Initialize()
         end
     end
     frame:SetScript("OnEvent", onEvent)
-    if FC.contextInitializationEvent == "PLAYER_ENTERING_WORLD" then onEvent(frame, "PLAYER_ENTERING_WORLD") end
+    if FC.contextInitializationEvent == "PLAYER_ENTERING_WORLD" then onEvent(frame, "PLAYER_ENTERING_WORLD", FC.contextInitializationInitialLogin, FC.contextInitializationReload) end
 end

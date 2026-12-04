@@ -58,7 +58,7 @@ Scans discover online players returned by /who; saved observations and optional 
 
 Open Buff Thanks > Settings > Saved characters to browse message profiles in the current scope. Delete saved alt opens a named confirmation and removes only that inactive profile's messages. It does not delete a game character, shared histories, guild records, or unrelated preferences. The current profile cannot be deleted here; use Restore defaults for its messages. Logging into a removed character creates a fresh message profile. Older entries may show a GUID until that character next logs in.
 
-Closing a whisper window keeps its history. Removing a conversation deletes that conversation after confirmation. History limits, window mode, and combat popup behavior are configurable.
+Closing a whisper window keeps its history. Remove deletes that conversation and its draft immediately with one click. History limits, window mode, and combat popup behavior are configurable.
 
 ## Installation and compatibility
 
@@ -75,3 +75,13 @@ Created with OpenAI Codex under the author's direction and in-game testing. The 
 Thanks to **Fenty Od** for testing and ideas, **Proba Croisus** and **Nefas Aeternum** for help with testing, and **Garok Shrike** for suggestions.
 
 MIT licensed. No Blizzard affiliation or endorsement is implied.
+
+## Buff Thanks session trace
+
+Buff Thanks always saves a timestamped trace under ForeverCommunicationsDB.buffThanksTraceV1 in CommunicationToolsForever.lua SavedVariables. A fresh character login clears the previous trace; /reload and zone changes retain it. The latest 500 distinct consecutive decisions are kept, with repeats counted. The trace includes buff/caster names and send decisions, not complete whisper text. /ct bufflog displays the latest twenty entries. /ct diagnosis still shows recent decisions; /ct debug off stops live chat printing without stopping the saved trace. WoW writes SavedVariables on logout or UI reload; reload after reproducing a problem to make the trace available on disk, and avoid a fresh login before it is read. A WoW outgoing echo confirms only the outgoing event, not receipt or reading by another player. No echo after ten seconds is recorded as unconfirmed; there is no automatic retry.
+
+Filter Chat: Keep leading and trailing spaces in new terms preserves spaces exactly when checked. It starts off and affects new entries only; existing terms are never rewritten when toggled. Terms appear in display-only brackets, so [MAGA ] shows a trailing space and [ MAGA ] shows both. Re-add an existing term if you want different spacing, then remove the old entry. Literal spaces are not word boundaries: a leading space will not match the beginning of a message, and a trailing space will not match its end or punctuation. Matching still ignores capitalization.
+
+One-click conversation deletion: click Remove beside a tab or in a detached window to delete that conversation, its saved history and draft immediately. Other conversations stay intact. Close only hides a window and keeps history. Clear saved history still asks for confirmation.
+
+Invite Control: open /ct and choose Invite Control in the header. Reject guild invites and Reject party invites are independent and start off. Each has an optional whisper reply with its own text and Save/Cancel. Reply switches start on, but send nothing until rejection is enabled and a matching invite arrives. Rejection includes friends; disable it to accept invitations normally. Replies are plain text (1-255 bytes), limited to once per player per minute and ten replies per ten seconds; ignored players receive no reply. Settings are shared general preferences within each edition. This handles incoming guild/party invitations, not friend requests, existing memberships or dungeon-ready prompts. Test actual invites in game; if a client blocks the native decline API, its normal invite dialog stays available.

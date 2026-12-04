@@ -76,7 +76,7 @@ hooksecurefunc = function(name, callback) hooks[name] = callback end
 FCF_OpenNewWindow = function() end
 FCF_OpenTemporaryWindow = function() end
 local FC = {}
-for _, file in ipairs({"Core.lua", "Interface.lua", "RaceThanks.lua", "CharacterMessages.lua", "BuffThanks.lua", "ExtendedIgnore.lua", "DoNotDisturb.lua", "NameAlerts.lua", "WhisperConversations.lua", "FilterChat.lua", "FilterGuild.lua", "FriendsList.lua", "ChatManagement.lua", "SpamFilter.lua", "Minimap.lua", "Settings.lua", "ChatAccess.lua"}) do
+for _, file in ipairs({"Core.lua", "Interface.lua", "RaceThanks.lua", "CharacterMessages.lua", "BuffThanks.lua", "ExtendedIgnore.lua", "DoNotDisturb.lua", "NameAlerts.lua", "WhisperConversations.lua", "FilterChat.lua", "FilterGuild.lua", "FriendsList.lua", "ChatManagement.lua", "SpamFilter.lua", "InviteControl.lua", "Minimap.lua", "Settings.lua", "ChatAccess.lua"}) do
     assert(loadfile("CommunicationToolsForever/" .. file))("CommunicationToolsForever", FC)
 end
 for _, f in ipairs(frames) do
@@ -594,3 +594,9 @@ CreateFrame = frame
 assert(loadfile("tests/test_chat_management.lua"))(FC, "CommunicationToolsForever")
 
 assert(loadfile("tests/test_spam_filter.lua"))(FC)
+
+assert(loadfile("tests/test_buff_trace.lua"))(FC)
+
+assert(loadfile("tests/test_filter_spaces.lua"))(FC)
+
+assert(loadfile("tests/test_invite_control.lua"))(FC)

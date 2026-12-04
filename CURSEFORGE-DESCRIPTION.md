@@ -2,6 +2,7 @@
 
 ## New features and changes
 
+- **0.10.29:** Invite Control can reject guild and party invites independently, with separate optional custom whisper replies. Both rejection options start off. This update also adds one-click conversation removal, optional preservation of spaces at the edges of filter terms, and a saved Buff Thanks session trace.
 - **0.10.25:** Chat Management lets you hide individual chat types and channels while staying joined, or join and leave public/custom channels. The new opt-in Spam Filter has separate guild-ad and crafting-ad switches, editable phrases, chat choices, and options to hide messages containing `<Guild Name>` tags or profession listings and links. Saved Buff Thanks profiles now have searchable character controls and confirmed deletion of inactive profiles. The menus use consistent WoW controls, and the optional draggable minimap icon offers Square or Round artwork.
 - **0.10.18:** Four race-themed starting thank-you messages, per-character message saving, and shared general preferences with Forever character records kept within their ruleset and faction.
 - **0.10.9:** Buff Thanks can hold thank-you whispers during combat until afterward, with an instance option that starts off.
@@ -22,6 +23,7 @@
 - **Guild-ad spam filter:** optionally hide recruitment phrases or any message containing an angle-bracket guild tag such as `<Smooth Operators>`.
 - **Crafting-ad spam filter:** optionally hide crafting phrases or messages containing profession listings and links such as `[Enchanting]` or `[Alchemy: Transmute: Arcanite]`.
 - **Chat Management:** control incoming chat visibility independently of membership, with separate Join and Leave actions for public and custom channels.
+- **Invite Control:** automatically decline guild or party invites, with independent switches and optional editable whisper replies.
 - **Friends List:** approve or decline available friend requests, remove friends, and locally mute or unmute them without removing them.
 - **Saved message profiles:** search saved Buff Thanks characters and delete an inactive character's message profile after confirmation, while keeping unrelated settings and history.
 - **Minimap launcher:** show or hide a compact radio icon, choose Square or Round artwork, and drag it around the minimap to save its position.
@@ -30,7 +32,7 @@
 
 ## Getting started
 
-CommunicationTools Forever is a communication toolbox for every class. Open `/ct`, `/fc`, or `/forevercomms`, or right-click ordinary text or blank space in your chat window. Each established tool has its own Enabled checkbox and Settings page; Chat Management, Spam Filter, and Minimap button are available from the main window header.
+CommunicationTools Forever is a communication toolbox for every class. Open `/ct`, `/fc`, or `/forevercomms`, or right-click ordinary text or blank space in your chat window. Each established tool has its own Enabled checkbox and Settings page; Chat Management, Spam Filter, Invite Control, and Minimap button are available from the main window header.
 
 Buff Thanks, Extended Ignore, Name Alerts, Whisper Conversations, Filter Chat, Filter Guild, and Friends List start enabled. Do Not Disturb starts disabled. Both spam categories and their broad guild-tag/profession options start off. A new minimap launcher starts hidden, with Square artwork selected.
 
@@ -46,6 +48,10 @@ In Spam Filter, enable Guild ads, Crafting ads, or both, then choose the chats t
 
 The broad options also hide ordinary messages containing those listings: the guild option recognizes `<Guild Name>` text, not the sender's actual guild, and the crafting option recognizes native profession links and English bracketed profession labels. These are separate from Filter Guild's saved membership blacklists. Empty phrase lists allow everything only when the corresponding broad option is off.
 
+## Invite Control
+
+Open Invite Control from the main header. Reject guild invites and Reject party invites are independent and start off. Each has a separate whisper reply with Save/Cancel and a Send a whisper reply checkbox. Replies start enabled but send nothing until rejection is turned on and an invite arrives. Rejection includes friends; turn it off when you want to accept invites. Replies are limited to once per player per minute and ten per ten seconds. Existing guild or group memberships are unchanged.
+
 ## Guild filtering and imports
 
 Enter a guild name in Filter Guild, press Add guild or Enter, choose Exact or Partial beside that entry, then click its Scan button. The top Scan works through current rules. Each click sends one /who query; wait while buttons are gray, then click again if searches remain. Open View guild blacklists to choose an actual guild and browse saved members. Use x beside a member to allow that character through the guild filter, including after another scan.
@@ -58,7 +64,7 @@ Scans discover online players returned by /who; saved observations and optional 
 
 Open Buff Thanks > Settings > Saved characters to browse message profiles in the current scope. Delete saved alt opens a named confirmation and removes only that inactive profile's messages. It does not delete a game character, shared histories, guild records, or unrelated preferences. The current profile cannot be deleted here; use Restore defaults for its messages. Logging into a removed character creates a fresh message profile. Older entries may show a GUID until that character next logs in.
 
-Closing a whisper window keeps its history. Removing a conversation deletes that conversation after confirmation. History limits, window mode, and combat popup behavior are configurable.
+Closing a whisper window keeps its history. Remove deletes that conversation and its draft immediately with one click. Closing a window keeps its history. History limits, window mode, and combat popup behavior are configurable.
 
 ## Installation and compatibility
 

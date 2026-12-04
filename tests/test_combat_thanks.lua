@@ -81,5 +81,28 @@ assert(FC:Deliver("Public instance thanks", "Alice") == "cancelled" and #FC.pend
 inside = false; FC:Deliver("Outside public thanks", "Alice"); inside = true
 button.scripts.OnClick(button, "LeftButton")
 assert(#FC.pending == 0 and #sent == before + 1, "Public click respects instance opt-out")
+local receiptFrame
+for _,frame in ipairs(frames) do if frame.events.CHAT_MSG_WHISPER_INFORM then receiptFrame=frame end end
+if receiptFrame then
+    inside=false;combat=false;typing=false;FC.db.channel="WHISPER";now=3000
+    assert(FC:Deliver("Receipt test","Monty Emberweave")=="requested")
+    receiptFrame.scripts.OnEvent(receiptFrame,"CHAT_MSG_WHISPER_INFORM","Different message","Monty Emberweave")
+    receiptFrame.scripts.OnEvent(receiptFrame,"CHAT_MSG_WHISPER_INFORM","Receipt test","Other Person")
+    assert(receiptFrame.scripts.OnUpdate,"Unrelated outgoing whispers do not confirm thanks")
+    receiptFrame.scripts.OnEvent(receiptFrame,"CHAT_MSG_WHISPER_INFORM","Receipt test","Monty Emberweave-LegacyRealm")
+    local confirmed=false
+    for _,value in ipairs(FC.buffThanksDiagnostics) do if value:find("WoW confirmed outgoing thank-you whisper to Monty Emberweave",1,true) then confirmed=true end end
+    assert(confirmed)
+    local sendsBefore=#sent
+    FC:Deliver("No echo","No Echo");now=3011;receiptFrame.scripts.OnUpdate()
+    assert(not receiptFrame.scripts.OnUpdate and #sent==sendsBefore+1,"Timeout stops tracking without duplicate retries")
+    assert(FC.buffThanksDiagnostics[#FC.buffThanksDiagnostics]:find("Delivery is unconfirmed",1,true))
+    C_ChatInfo.SendChatMessage=function(message,_,_,target) receiptFrame.scripts.OnEvent(receiptFrame,"CHAT_MSG_WHISPER_INFORM",message,target) end
+    assert(FC:Deliver("Immediate echo","Immediate Person")=="confirmed","Synchronous confirmation is retained")
+    assert(not receiptFrame.scripts.OnUpdate)
+    C_ChatInfo.SendChatMessage=function() error("rejected") end
+    assert(FC:Deliver("Failed request","Failure Person")=="failed" and not receiptFrame.scripts.OnUpdate)
+    print("PASS: Buff Thanks outgoing confirmation matching, deferred and immediate echoes, timeout without retry, and rejected-request cleanup")
+end
 for _, k in ipairs(keys) do _G[k] = saved[k] end
 print("PASS: combat thanks buffer, long fights, typing, paced drain, re-entry, cancellation, cap and public click")

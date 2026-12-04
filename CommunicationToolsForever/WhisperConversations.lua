@@ -215,6 +215,10 @@ local function windowFor(key)
         button(w, "Attach to tabs", 130, 20, -43, function()
             w:Hide(); FC:OpenWhisperConversation(key, true)
         end)
+        w.removeButton = button(w, "Remove", 80, 158, -43, function() FC:DeleteWhisperConversation(key) end)
+        w.removeButton.key = key
+        w.removeButton.tooltipText = "Delete this conversation, its draft and saved history immediately. Other conversations are kept."
+
     else
         button(w, "Detach", 80, 212, -36, function()
             if active then FC:DetachWhisperConversation(active) end
@@ -226,10 +230,7 @@ local function windowFor(key)
                 if self.key then FC:OpenWhisperConversation(self.key) end
             end)
             b.deleteButton = button(w, "Remove", 58, 146, -66 - (i - 1) * 25, function(self)
-                if self.key then
-                    local key = self.key
-                    FC:ConfirmAction("Delete conversation: " .. history[key].name, "Delete this saved conversation and its draft? Closing a window alone keeps history. Other conversations are kept.", function() FC:DeleteWhisperConversation(key) end, nil, "Delete")
-                end
+                if self.key then FC:DeleteWhisperConversation(self.key) end
             end)
             b.deleteButton:SetScript("OnEnter", function(self)
                 if GameTooltip then

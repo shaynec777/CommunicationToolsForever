@@ -15,3 +15,5 @@ Buff Thanks templates are an exception to shared preferences: buffMessagesByChar
 Saved-character deletion is available under Buff Thanks > Saved characters in both editions. Only an inactive per-GUID message profile in the current scope is removed, after confirmation. Scope-shared histories, ignored names, friend mutes, guild data and general preferences are retained. Legacy/unassigned data is never attributed or purged by this action. Profiles are recreated on future login; this is removal of saved messages, not a persistent exclusion of the character.
 
 Minimap visibility, shape and angle are shared general preferences in the edition database (minimap.hide, minimap.shape, minimap.minimapPos). They are not per-character or ruleset/faction data. The launcher does not alter existing character records.
+
+Forever buffThanksTraceV1 is a single bounded trace for the current login, annotated with its character/context owner. A fresh character login replaces only this trace; UI reload and zoning preserve it. It does not change message profiles or shared histories. It may include buff/caster names and is private diagnostic data, not publication material.
