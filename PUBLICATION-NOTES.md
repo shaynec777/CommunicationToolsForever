@@ -42,3 +42,12 @@ Forever only: stable GitHub release v0.10.25 at source commit 6731457e3586f48ec1
 The public project description was saved and visibly read back in the built-in browser, with recent published release highlights, a complete feature list, setup, chat/spam behavior, detailed optional guild imports, saved-profile controls, compatibility and existing credits. Keyword, guild-member and opt-in ad filtering remain distinct. The requested politics/Murloc opening is retained. CURSEFORGE-DESCRIPTION.md records the text.
 
 Forever Lua 5.1 regression and package checks passed, including legacy data retention and 3,360 reference geometry comparisons. Exact release package reinstalled at E:/World of Warcraft/_forever_/Interface/AddOns/CommunicationToolsForever; all 22 files verified, two live SavedVariables files unchanged. User confirmed broad guild/profession filters in game; no WoW control performed. Classic source changes remain local/uncommitted and no Classic package, tag, project description or release was published in this task. Receipts are under releases/.
+
+
+# Forever 0.10.30 publication - December 4, 2026
+
+Published Invite Control and local changes since 0.10.25 as stable v0.10.30. Remote main already contained suite-alt deletion release 0.10.29; merged it without removing its helper/UI, and used a new version rather than replacing that release. Source/tag commit 844cd46055e4edbf8976b94e6f9fd28f32af1972; GitHub asset digest and remote refs verified.
+
+CurseForge file 10041595 is Release, Under Review, automatic publication after approval. CDN ZIP SHA256 matches GitHub/local package: d3b3bd57a22c24ec664f0b1b74c7c56e3f3984b761e8979fa7a84a72fdb8fd9b. Description saved and read back in author editor with Invite Control and preserved features; public page still showed cached prior text at final check. No approval claimed.
+
+Forever regressions passed with merged suite helper loaded. Exact release installed at E:/World of Warcraft/_forever_/Interface/AddOns/CommunicationToolsForever; 24 files verified, two SavedVariables files unchanged. No WoW control or Classic publication.
