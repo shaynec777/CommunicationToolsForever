@@ -285,3 +285,21 @@ assert(#f.sends == 0, "Deferred initialization ignores old auras")
 f.setTime(105); f.timers[1](); f.setTime(110)
 f.fire("UNIT_AURA", {addedAuras = {f.aura(111, 110)}})
 assert(#f.sends == 1, "Deferred world-entry initialization accepts subsequent buffs")
+
+-- Recover newly applied Fortitude when combat yielded only full aura updates.
+local f=fixture();f.fire("PLAYER_ENTERING_WORLD");f.setTime(106);f.timers[1]()
+f.setTime(110);f.fire("PLAYER_REGEN_DISABLED")
+f.setTime(120);f.fire("UNIT_AURA",{isFullUpdate=true})
+local queries=0
+C_UnitAuras.GetPlayerAuraBySpellID=function(id) queries=queries+1;if id==1243 then return f.aura(90,115,"Power Word: Fortitude") end end
+InCombatLockdown=function() return false end
+f.fire("PLAYER_REGEN_ENABLED");f.timers[#f.timers]()
+assert(#f.sends==1 and f.sends[1]:find("Power Word: Fortitude",1,true))
+f.fire("UNIT_AURA",{addedAuras={f.aura(90,115,"Power Word: Fortitude")}})
+assert(#f.sends==1,"Incremental and recovery paths never duplicate thanks")
+f.setTime(130);f.fire("PLAYER_REGEN_DISABLED");f.setTime(140);f.fire("PLAYER_REGEN_ENABLED");f.timers[#f.timers]()
+assert(#f.sends==1,"Old Fortitude is never thanked after a later fight")
+f.setTime(150);f.fire("PLAYER_REGEN_DISABLED");f.setTime(160);f.fire("PLAYER_REGEN_ENABLED");f.restrict(true)
+local before=queries;f.timers[#f.timers]();assert(queries==before,"No queries while aura access is restricted")
+f.restrict(false)
+print("PASS: Targeted post-combat Fortitude recovery, old-buff rejection, no duplicates and zero restricted queries")

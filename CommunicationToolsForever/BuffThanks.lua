@@ -5,6 +5,7 @@ local seen, thanked = {}, {}
 local ready = false
 local worldEntered, settleUntil, baselineTime = false, 0, 0
 local generation = 0
+local combatStarted, fortitudeLookupFailed
 
 local function public(value) return FC:IsPublic(value) end
 local function identify(aura)
@@ -114,7 +115,7 @@ function FC:GetBuffExclusionsText()
     return table.concat(names, "\n")
 end
 
-local function thank(aura)
+local function thank(aura, recoveryBaseline)
     -- A buff the player can cast still qualifies when someone else casts it.
     -- Never use canApplyAura, class, or spellbook knowledge to exclude it.
     local id, spell, source = identify(aura)
@@ -129,7 +130,7 @@ local function thank(aura)
     local duration, expiration = aura.duration, aura.expirationTime
     if not public(duration) or not public(expiration) then note("Skipped " .. spell .. ": buff timing is restricted."); return end
     if type(duration) ~= "number" or type(expiration) ~= "number" or duration <= 0 then note("Skipped " .. spell .. ": cannot verify when this buff was applied."); return end
-    if expiration - duration <= baselineTime then note("Skipped " .. spell .. ": buff predates the login/recovery baseline."); return end
+    if expiration - duration <= (recoveryBaseline or baselineTime) then note("Skipped " .. spell .. ": buff predates the login/recovery baseline."); return end
     local name, realm, reason = resolveCaster(id, source)
     if not name then note("Skipped " .. spell .. ": " .. reason .. "."); return end
     local target = name
@@ -194,8 +195,51 @@ function module:Initialize()
     frame:RegisterEvent("PLAYER_ENTERING_WORLD")
     frame:RegisterEvent("PLAYER_LEAVING_WORLD")
     frame:RegisterUnitEvent("UNIT_AURA", "player")
+    frame:RegisterEvent("PLAYER_REGEN_DISABLED")
+    frame:RegisterEvent("PLAYER_REGEN_ENABLED")
+    local function recoverFortitude(started, expectedGeneration)
+        if generation~=expectedGeneration or not worldEntered or not FC.db.enabled then return end
+        if InCombatLockdown and InCombatLockdown() then return end
+        if FC.BuffThanksAllowedHere and not FC:BuffThanksAllowedHere() then return end
+        if fortitudeLookupFailed or not C_UnitAuras or type(C_UnitAuras.GetPlayerAuraBySpellID)~="function" then
+            note("Fortitude recovery: targeted aura lookup unavailable.");return
+        end
+        if not C_Secrets or type(C_Secrets.ShouldAurasBeSecret)~="function" then return end
+        local ok,restricted=pcall(C_Secrets.ShouldAurasBeSecret)
+        if not ok or not public(restricted) or restricted~=false then note("Fortitude recovery: aura access remains restricted.");return end
+        -- Target only known Fortitude/Prayer ranks; never enumerate player auras.
+        local recovered=false
+        for _,spellID in ipairs({1243,1244,1245,2791,10937,10938,21562,21564}) do
+            local found,aura=pcall(C_UnitAuras.GetPlayerAuraBySpellID,spellID)
+            if not found then fortitudeLookupFailed=true;note("Fortitude recovery: lookup failed; further recovery queries disabled until reload.");return end
+            if public(aura) and type(aura)=="table" then
+                local id=identify(aura)
+                local duration,expiration=aura.duration,aura.expirationTime
+                if id and not seen[id] and public(duration) and public(expiration) and type(duration)=="number" and type(expiration)=="number" and duration>0 then
+                    local applied=expiration-duration
+                    if applied>started and applied<=GetTime() then
+                        note("Fortitude recovery: new application during the completed fight.")
+                        recovered=true
+                        thank(aura,started);seen[id]=true
+                    end
+                end
+            end
+        end
+        if not recovered then note("Fortitude recovery: no readable new application from that fight.") end
+    end
     local function onEvent(_, event, unit, update)
-        if event == "PLAYER_LEAVING_WORLD" then
+        if event=="PLAYER_REGEN_DISABLED" then
+            if worldEntered and GetTime()>=settleUntil then combatStarted=GetTime();note("Combat started: watching for new Fortitude applications.") end
+            return
+        elseif event=="PLAYER_REGEN_ENABLED" then
+            local started,expected=combatStarted,generation;combatStarted=nil
+            if started and C_Timer and C_Timer.After then
+                note("Combat ended: checking for Fortitude that lacked an incremental aura event.")
+                C_Timer.After(0.5,function() recoverFortitude(started,expected) end)
+            end
+            return
+        elseif event == "PLAYER_LEAVING_WORLD" then
+            combatStarted=nil
             note("Leaving world: pending thanks cancelled; trace retained until next character login.")
             generation = generation + 1
             ready, worldEntered = false, false

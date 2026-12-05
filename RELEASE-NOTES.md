@@ -1,11 +1,8 @@
-# CommunicationTools Forever 0.10.30
+# CommunicationTools Forever 0.10.31
 
-- Add Invite Control: independently reject incoming guild and party invitations, both off by default.
-- Give each invite type an optional custom 1-255-byte whisper reply with Save/Cancel; rate-limit replies to once per player per minute and ten per ten seconds.
-- Add one-click Remove for individual tabbed and detached conversations; keep confirmation for clearing all history.
-- Add optional leading/trailing-space preservation for new Filter Chat terms, with visible bracket boundaries and unchanged existing entries.
-- Save a bounded Buff Thanks trace that clears on character login and survives UI reload, plus outgoing-whisper confirmation tracking and /ct bufflog.
+- Recover known Fortitude/Prayer ranks after combat when incremental aura events were missing. Query only those known spell IDs, outside combat and only when the client explicitly reports unrestricted aura access.
+- Require a readable helpful aura, another player caster, and an application time newer than the start of the completed fight. Keep cooldown, exclusions, instance policy and duplicate protection.
+- Do not enumerate auras, query secret values, or thank old buffs. Disable targeted recovery queries until reload after an API failure. Add combat/recovery decisions to the saved trace.
+- This is a targeted Fortitude recovery fix; actual event behavior still needs live validation.
 
-Validation: Forever regression, legacy-data retention, invite/reply API mocks, filter spacing, conversation deletion and trace tests passed. Actual invite handling and the cause of the previously reported missing Buff Thanks whisper still require in-game confirmation.
-
-Stable Forever release. Classic is not part of this publication.
+Stable Forever release. Automated regression and package checks passed; live Fortitude recovery validation remains pending. Classic is not part of this publication.

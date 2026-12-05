@@ -1,5 +1,5 @@
 local addonName, FC = ...
-FC.version = "0.10.30"
+FC.version = "0.10.31"
 FC.buffThanksDiagnostics = {}
 local function traceClock()
     return type(date)=="function" and date("%Y-%m-%d %H:%M:%S") or tostring(GetTime())
