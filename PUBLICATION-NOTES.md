@@ -51,3 +51,10 @@ Published Invite Control and local changes since 0.10.25 as stable v0.10.30. Rem
 CurseForge file 10041595 is Release, Under Review, automatic publication after approval. CDN ZIP SHA256 matches GitHub/local package: d3b3bd57a22c24ec664f0b1b74c7c56e3f3984b761e8979fa7a84a72fdb8fd9b. Description saved and read back in author editor with Invite Control and preserved features; public page still showed cached prior text at final check. No approval claimed.
 
 Forever regressions passed with merged suite helper loaded. Exact release installed at E:/World of Warcraft/_forever_/Interface/AddOns/CommunicationToolsForever; 24 files verified, two SavedVariables files unchanged. No WoW control or Classic publication.
+
+
+# Forever 0.10.31 publication - December 4, 2026
+
+Stable GitHub v0.10.31 published from 2bc40286d84ffcee45161441e2fd370288599439. CurseForge file 10047490 submitted once as Release for Forever 1.60.1, automatic publication after approval; final observed authors status Uploading. Its CDN ZIP already downloads and matches the GitHub/local SHA256 a4267209a9463d20cb78b469f757afe6fe83b77c7713979296ff64a20dae49f0. No approval claimed. Existing 0.10.30 observed Approved.
+
+Forever regression/package checks passed, including targeted Fortitude recovery, old-buff rejection, duplicate protection and restricted-query avoidance. Actual combat recovery live validation remains pending. Installed 24 files match the release archive; prior installation preserved SavedVariables. Classic unchanged and unpublished by this task. No WoW control.
