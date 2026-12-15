@@ -89,7 +89,13 @@ if receiptFrame then
     receiptFrame.scripts.OnEvent(receiptFrame,"CHAT_MSG_WHISPER_INFORM","Different message","Monty Emberweave")
     receiptFrame.scripts.OnEvent(receiptFrame,"CHAT_MSG_WHISPER_INFORM","Receipt test","Other Person")
     assert(receiptFrame.scripts.OnUpdate,"Unrelated outgoing whispers do not confirm thanks")
-    receiptFrame.scripts.OnEvent(receiptFrame,"CHAT_MSG_WHISPER_INFORM","Receipt test","Monty Emberweave-LegacyRealm")
+    if corePath:find("Classic",1,true) then
+        receiptFrame.scripts.OnEvent(receiptFrame,"CHAT_MSG_WHISPER_INFORM","Receipt test","Monty Emberweave-WrongRealm")
+        assert(receiptFrame.scripts.OnUpdate,"Classic must not confirm another realm's character")
+        receiptFrame.scripts.OnEvent(receiptFrame,"CHAT_MSG_WHISPER_INFORM","Receipt test","Monty Emberweave")
+    else
+        receiptFrame.scripts.OnEvent(receiptFrame,"CHAT_MSG_WHISPER_INFORM","Receipt test","Monty Emberweave-LegacyRealm")
+    end
     local confirmed=false
     for _,value in ipairs(FC.buffThanksDiagnostics) do if value:find("WoW confirmed outgoing thank-you whisper to Monty Emberweave",1,true) then confirmed=true end end
     assert(confirmed)

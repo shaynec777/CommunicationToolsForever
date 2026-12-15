@@ -1,10 +1,11 @@
-# CommunicationTools Classic 0.10.18
+# CommunicationTools Classic 0.10.33 Beta
 
-- Add four race-themed Buff Thanks messages for 27 recognized races, including Night Elf and High Order Skyborne. New profiles choose their race automatically; Restore defaults reloads that race set. Existing customized messages remain intact.
-- Save Buff Thanks messages per character. Other general preferences stay shared; original account messages remain preserved.
-- Separate Forever whisper histories, player-name lists, forwarding targets and guild membership records by verified ruleset and faction, including RP-PvP, while preserving shared settings, filter words and guild rules.
-- Add Renew and Regrowth to healing exclusions and repair migrated exclusion lists without removing custom entries.
-- Fix Forever whisper-name handling when display-realm APIs are unavailable. Preserve Classic's realm-qualified name handling.
-- Add /ct whisperdiagnosis for session-only popup decisions without message text or sender names. /ct, /fc and /forevercomms open CommunicationTools.
+This Classic build has had less testing than the Forever version. If anything is broken or behaves unexpectedly, please let me know.
 
-Stable Release. Both editions passed Lua 5.1 regression tests and archive verification. User testing confirmed race defaults, per-character saving and available healing-exclusion cases.
+- Update Classic with Chat Management, independent guild/crafting spam filters, and optional guild/party invite rejection with separate editable replies.
+- Add one-click conversation deletion, literal filter edge-space options, per-character message management and optional suite deletion.
+- Add saved Buff Thanks decisions via `/ct bufflog`, outgoing whisper confirmation and combat/typing queues. Preserve Classic combat-log detection and Name-Realm addressing; instance thanks defaults off.
+- Align native settings, searchable editors, and a draggable Square/Round minimap launcher with an edition-specific tooltip.
+- Preserve shared settings, character profiles, histories and existing ClassicCommunicationsDB. Forever's public release is unchanged.
+
+For World of Warcraft Classic Era 1.15.9 (Interface 11509). Install CommunicationToolsClassic directly under Interface/AddOns. Existing installations can /reload after updating; new installations need a client restart.

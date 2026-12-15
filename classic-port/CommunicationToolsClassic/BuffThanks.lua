@@ -59,8 +59,9 @@ function module:Initialize()
     frame:RegisterEvent("PLAYER_ENTERING_WORLD")
     frame:RegisterEvent("PLAYER_LEAVING_WORLD")
     frame:RegisterEvent("COMBAT_LOG_EVENT_UNFILTERED")
-    local function onEvent(_, event)
+    local function onEvent(_, event, initialLogin)
         if event == "PLAYER_ENTERING_WORLD" then
+            if FC.StartBuffThanksTrace then FC:StartBuffThanksTrace(initialLogin==true) end
             generation = generation + 1; inWorld = true; readyAt = GetTime() + 5
             FC:ClearQueue(); FC:BuffThanksNote("Startup: ignoring buff events for five seconds."); return
         elseif event == "PLAYER_LEAVING_WORLD" then
@@ -89,11 +90,12 @@ function module:Initialize()
             if FC.BuffThanksAllowedHere and not FC:BuffThanksAllowedHere() then return end
             local result = FC:Deliver(message, target)
             if result == "queued" then FC:BuffThanksNote("Queued thanks for " .. spell .. " to " .. target .. " until you finish typing or leave combat.")
+            elseif result == "confirmed" then FC:BuffThanksNote("WoW confirmed thanks for " .. spell .. " to " .. target .. ".")
             elseif result ~= "failed" and result ~= "cancelled" and result ~= "expired" then
                 FC:BuffThanksNote("Requested thanks for " .. spell .. " to " .. target .. "; delivery not yet confirmed.")
             end
         end)
     end
     frame:SetScript("OnEvent", onEvent)
-    if FC.contextInitializationEvent == "PLAYER_ENTERING_WORLD" then onEvent(frame, "PLAYER_ENTERING_WORLD") end
+    if FC.contextInitializationEvent == "PLAYER_ENTERING_WORLD" then onEvent(frame, "PLAYER_ENTERING_WORLD", FC.contextInitializationInitialLogin) end
 end

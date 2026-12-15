@@ -1,7 +1,33 @@
 local addonName, FC = ...
-FC.version = "0.10.18"
+FC.version = "0.10.33"
 FC.buffThanksDiagnostics = {}
+local function traceClock()
+    return type(date)=="function" and date("%Y-%m-%d %H:%M:%S") or tostring(GetTime())
+end
+function FC:StartBuffThanksTrace(newLogin)
+    local root=self.buffMessagesRoot or self.db
+    if type(root)~="table" then return end
+    local owner=self.buffMessagesCharacterKey or "session"
+    local trace=root.buffThanksTraceV1
+    if (newLogin and not self.buffThanksTraceLoginReset) or type(trace)~="table" or trace.owner~=owner or type(trace.entries)~="table" then
+        trace={owner=owner,context=self.contextKey,version=self.version,started=traceClock(),entries={}}
+        root.buffThanksTraceV1=trace
+    end
+    if newLogin then self.buffThanksTraceLoginReset=true end
+    self.buffThanksTrace=trace
+    return trace
+end
 function FC:BuffThanksNote(message)
+    if not self:IsPublic(message) or type(message)~="string" then return end
+    local trace=self:StartBuffThanksTrace(false)
+    if trace then
+        local log=trace.entries
+        local previous=log[#log]
+        if type(previous)=="table" and previous.message==message then
+            previous.count=(type(previous.count)=="number" and previous.count or 1)+1;previous.last=traceClock()
+        else log[#log+1]={time=traceClock(),message=message,count=1} end
+        while #log>500 do table.remove(log,1) end
+    end
     local entries = self.buffThanksDiagnostics
     if entries[#entries] ~= message then
         entries[#entries + 1] = message
@@ -130,6 +156,8 @@ function FC:SelectThanksCharacter(root, shared, scope)
         messages.thanksTemplates = self:GetDefaultThanksTemplates()
         messages.thanksTemplate = messages.thanksTemplates[1]
     end
+    self.buffMessagesRoot, self.buffMessagesScope = root, scope
+    if self.NoteThanksCharacterOwner then self:NoteThanksCharacterOwner(messages) end
     self.buffMessagesCharacterKey = key
     return setmetatable({}, {
         __index = function(_, field)
@@ -153,20 +181,28 @@ end
 
 function FC:StyleWindow(frame)
     frame:SetBackdrop({
-        bgFile = "Interface\\Tooltips\\UI-Tooltip-Background",
+        bgFile = "Interface\\DialogFrame\\UI-DialogBox-Background",
         edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
         edgeSize = 16,
         insets = {left = 4, right = 4, top = 4, bottom = 4},
     })
-    frame:SetBackdropColor(0.055, 0.075, 0.067, 0.80)
-    frame:SetBackdropBorderColor(0.48, 0.53, 0.46, 0.50)
+    frame:SetBackdropColor(0.06, 0.06, 0.06, 0.80)
+    frame:SetBackdropBorderColor(0.6, 0.6, 0.6, 0.8)
 end
 
 local button = CreateFrame("Button", "ClassicCommunicationsSendButton", UIParent, "UIPanelButtonTemplate")
-button:SetSize(300, 32)
+button:SetSize(300, 24); if FC.StyleAction then FC:StyleAction(button) end
 button:SetPoint("CENTER", UIParent, "CENTER", 0, -180)
 button:Hide()
 button:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+local clearThanks = CreateFrame("Button", nil, button, "UIPanelButtonTemplate")
+clearThanks:SetSize(80, 24); clearThanks:SetPoint("LEFT", button, "RIGHT", 8, 0); clearThanks:SetText("Clear")
+clearThanks:SetScript("OnClick", function()
+    FC:ConfirmAction("Clear pending thanks", "Discard queued thank-you messages? No chat message will be sent by this action.", function() FC:ClearQueue() end, nil, "Clear")
+end)
+button:SetScript("OnShow", function() if FC.StyleAction then FC:StyleAction(button); FC:StyleAction(clearThanks) end end)
+FC.thanksQueueControls = {send = button, clear = clearThanks}
+
 function FC:BuffThanksAllowedHere()
     if self.db and self.db.thanksInInstances == true then return true end
     if not IsInInstance then return true end
@@ -202,10 +238,58 @@ function FC:SetBuffThanksChannel(channel)
     self:ClearQueue()
     if self.RefreshSettings then self:RefreshSettings() end
 end
+local awaitingThanks = {}
+local thanksReceiptFrame = CreateFrame("Frame")
+local function receiptName(value)
+    if not FC:IsPublic(value) or type(value)~="string" then return end
+    if not value:find("-",1,true) then
+        local realm=(GetNormalizedRealmName and GetNormalizedRealmName()) or (GetRealmName and GetRealmName())
+        if type(realm)=="string" and realm~="" then value=value.."-"..realm:gsub("%s+", "") end
+    end
+    return (strlower or string.lower)(value)
+end
+local function checkThanksReceipts()
+    local now=GetTime()
+    for index=#awaitingThanks,1,-1 do
+        local item=awaitingThanks[index]
+        if now-item.time>=10 then
+            table.remove(awaitingThanks,index)
+            FC:BuffThanksNote("No outgoing whisper confirmation for "..item.target.." after 10 seconds. Delivery is unconfirmed; no automatic retry.")
+        end
+    end
+    if #awaitingThanks==0 then thanksReceiptFrame:SetScript("OnUpdate",nil) end
+end
+thanksReceiptFrame:RegisterEvent("CHAT_MSG_WHISPER_INFORM")
+thanksReceiptFrame:SetScript("OnEvent",function(_,event,message,target)
+    if event~="CHAT_MSG_WHISPER_INFORM" or not FC:IsPublic(message) or type(message)~="string" then return end
+    local name=receiptName(target)
+    if not name then return end
+    for index,item in ipairs(awaitingThanks) do
+        if item.name==name and item.message==message then
+            item.confirmed=true;table.remove(awaitingThanks,index)
+            FC:BuffThanksNote("WoW confirmed outgoing thank-you whisper to "..item.target..".")
+            if #awaitingThanks==0 then thanksReceiptFrame:SetScript("OnUpdate",nil) end
+            return
+        end
+    end
+end)
 local function send(message, channel, target)
     local api = C_ChatInfo and C_ChatInfo.SendChatMessage or SendChatMessage
     if not api then return false end
-    return pcall(api, message, channel, nil, target)
+    local receipt
+    if channel=="WHISPER" and receiptName(target) then
+        checkThanksReceipts()
+        if #awaitingThanks>=10 then table.remove(awaitingThanks,1) end
+        receipt={message=message,target=target,name=receiptName(target),time=GetTime()}
+        awaitingThanks[#awaitingThanks+1]=receipt
+        thanksReceiptFrame:SetScript("OnUpdate",checkThanksReceipts)
+    end
+    local ok=pcall(api,message,channel,nil,target)
+    if not ok and receipt then
+        for index,item in ipairs(awaitingThanks) do if item==receipt then table.remove(awaitingThanks,index);break end end
+        if #awaitingThanks==0 then thanksReceiptFrame:SetScript("OnUpdate",nil) end
+    end
+    return ok,receipt and receipt.confirmed
 end
 button:SetScript("OnClick", function(_, mouseButton)
     if mouseButton == "RightButton" then FC:ClearQueue(); return end
@@ -249,7 +333,7 @@ combatFrame:SetScript("OnEvent", function(_, event)
         for i = #FC.pending, 1, -1 do
             if now - FC.pending[i].time >= 120 then table.remove(FC.pending, i) end
         end
-    else
+    elseif event == "PLAYER_REGEN_ENABLED" then
         -- Public thanks still require a click; give them a fresh window after combat.
         for _, item in ipairs(FC.pending) do item.time = now end
         FC:DrainCombatThanks()
@@ -284,13 +368,14 @@ function FC:Deliver(message, target)
                 C_Timer.After(0.5, deliverWhenReady)
                 return "queued"
             end
-            if not send(message, "WHISPER", target) then
+            local sent,confirmed=send(message, "WHISPER", target)
+            if not sent then
                 self:Print("Whisper could not be sent.")
                 self:BuffThanksNote("Whisper send request failed for " .. target .. ".")
                 return "failed"
             end
-            self:BuffThanksNote("Whisper send requested for " .. target .. "; delivery not yet confirmed.")
-            return "requested"
+            if not confirmed then self:BuffThanksNote("Whisper send requested for " .. target .. "; awaiting WoW outgoing confirmation.") end
+            return confirmed and "confirmed" or "requested"
         end
         return deliverWhenReady()
     end
@@ -308,7 +393,7 @@ local initialized, addonLoaded = false, false
 local frame = CreateFrame("Frame")
 frame:RegisterEvent("ADDON_LOADED")
 frame:RegisterEvent("PLAYER_ENTERING_WORLD")
-frame:SetScript("OnEvent", function(_, event, name)
+frame:SetScript("OnEvent", function(_, event, name, reloading)
     if initialized then return end
     if event == "ADDON_LOADED" then
         if name ~= addonName then return end
@@ -327,7 +412,9 @@ frame:SetScript("OnEvent", function(_, event, name)
         FC.db.thanksTemplate = FC.defaultThanksTemplate
     end
     FC.contextInitializationEvent = event
+    if event=="PLAYER_ENTERING_WORLD" then FC.contextInitializationInitialLogin,FC.contextInitializationReload=name,reloading end
     FC:InitializeThanksTemplates()
+    FC:StartBuffThanksTrace(event=="PLAYER_ENTERING_WORLD" and name==true)
     for _, module in ipairs(FC.modules) do module:Initialize() end
     FC:Print("Version " .. FC.version .. " loaded.")
     frame:UnregisterEvent("ADDON_LOADED")
@@ -360,15 +447,27 @@ SlashCmdList.FOREVERCOMMUNICATIONS = function(input)
         if FC.PrintWhisperDiagnosis then FC:PrintWhisperDiagnosis() else FC:Print("Whisper Conversations has not initialized.") end
         return
     elseif command == "diagnosis" then
+        checkThanksReceipts()
         FC:Print("Buff Thanks recent decisions:")
         for _, message in ipairs(FC.buffThanksDiagnostics) do FC:Print(message) end
+        return
+    elseif command == "bufflog" then
+        checkThanksReceipts()
+        local trace=FC:StartBuffThanksTrace(false)
+        FC:Print("Buff Thanks trace: "..#trace.entries.." entries; clears on character login, survives UI reload. Saved to SavedVariables on logout/reload.")
+        for index=math.max(1,#trace.entries-19),#trace.entries do
+            local entry=trace.entries[index]
+            if type(entry)=="table" and type(entry.message)=="string" then
+                FC:Print(tostring(entry.time)..": "..entry.message..((entry.count or 1)>1 and (" (x"..entry.count..")") or ""))
+            end
+        end
         return
     elseif command == "preview" then
         local message, reason = FC:FormatThanks("Arcane Intellect", "Exampleplayer")
         FC:Print(message and (message .. " (preview only)") or reason)
         return
     elseif command ~= "" and command ~= "status" then
-        FC:Print("/ct opens settings; /ct on | off | channel whisper | channel say | cooldown 60 | clear | preview | status | debug on/off | diagnosis | whisperdiagnosis")
+        FC:Print("/ct opens settings; /ct on | off | channel whisper | channel say | cooldown 60 | clear | preview | status | debug on/off | diagnosis | bufflog | whisperdiagnosis")
         return
     end
     FC:Print("Version " .. FC.version .. "; " .. (FC.db.enabled and "Enabled" or "Disabled") .. "; channel " .. FC.db.channel .. "; repeat cooldown " .. FC.db.cooldown .. " seconds.")

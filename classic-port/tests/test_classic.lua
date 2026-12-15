@@ -1,3 +1,5 @@
+StaticPopupDialogs = {}
+IsLoggedIn = function() return false end
 local frames, filters, callbacks = {}, {}, {}
 local ctrl, shift = false, false
 local secret = {}
@@ -17,14 +19,16 @@ end
 function methods:GetText() return rawget(self, "text") or "" end
 function methods:SetChecked(value) self.checked = value end
 function methods:GetChecked() return self.checked end
+function methods:SetSize(w, h) self.width, self.height = w, h end
+function methods:SetHeight(h) self.height = h end
 function methods:HasFocus() return false end
 function methods:Show()
     self.shown = true
     if self.scripts.OnShow then self.scripts.OnShow(self) end
 end
-function methods:Hide() self.shown = false end
-local function frame(kind, name, parent)
-    local obj = { kind = kind, name = name, parent = parent, scripts = {} }
+function methods:Hide() local was = self.shown; self.shown = false; if was ~= false and self.scripts.OnHide then self.scripts.OnHide(self) end end
+local function frame(kind, name, parent, template)
+    local obj = { kind = kind, name = name, parent = parent, template = template, scripts = {} }
     setmetatable(obj, { __index = function(_, key) return methods[key] or function() end end })
     frames[#frames + 1] = obj
     return obj
@@ -69,7 +73,7 @@ FCF_OpenNewWindow = function() end
 FCF_OpenTemporaryWindow = function() end
 UnitFullName = function() return "Alice", "OtherRealm" end
 local FC = {}
-for _, file in ipairs({"Core.lua", "RaceThanks.lua", "ClassicCompat.lua", "BuffThanks.lua", "ExtendedIgnore.lua", "DoNotDisturb.lua", "NameAlerts.lua", "WhisperConversations.lua", "FilterChat.lua", "FilterGuild.lua", "FriendsList.lua", "Settings.lua", "ChatAccess.lua"}) do
+for _, file in ipairs({"Core.lua", "Interface.lua", "RaceThanks.lua", "CharacterMessages.lua", "ClassicCompat.lua", "BuffThanks.lua", "ExtendedIgnore.lua", "DoNotDisturb.lua", "NameAlerts.lua", "WhisperConversations.lua", "FilterChat.lua", "FilterGuild.lua", "FriendsList.lua", "ChatManagement.lua", "SpamFilter.lua", "InviteControl.lua", "Minimap.lua", "Settings.lua", "ChatAccess.lua", "SuiteAltDeletion.lua"}) do
     assert(loadfile("classic-port/CommunicationToolsClassic/" .. file))("CommunicationToolsClassic", FC)
 end
 for _, f in ipairs(frames) do
@@ -123,3 +127,22 @@ assert(loadfile("tests/test_friends_list.lua"))("classic-port/CommunicationTools
 assert(loadfile("tests/test_combat_thanks.lua"))("classic-port/CommunicationToolsClassic/Core.lua")
 
 assert(loadfile("tests/test_race_thanks.lua"))(FC)
+
+assert(loadfile("tests/test_character_messages.lua"))(FC, frame)
+
+assert(loadfile("tests/test_ui_alignment.lua"))(FC, frame, "Classic")
+
+assert(loadfile("tests/test_minimap.lua"))("classic-port/CommunicationToolsClassic", FC)
+
+CreateFrame = frame
+assert(loadfile("tests/test_chat_management.lua"))(FC, "classic-port/CommunicationToolsClassic")
+
+assert(loadfile("tests/test_spam_filter.lua"))(FC)
+
+assert(loadfile("tests/test_filter_spaces.lua"))(FC)
+
+assert(loadfile("tests/test_invite_control.lua"))(FC)
+
+assert(loadfile("tests/test_buff_trace.lua"))(FC)
+
+dofile("classic-port/tests/test_classic_parity.lua")

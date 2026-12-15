@@ -2,11 +2,13 @@
 ## Title: CommunicationTools Classic
 ## Notes: Buff Thanks, Extended Ignore, Do Not Disturb, Name Alerts, Whisper Conversations, Filter Chat, Filter Guild, and Friends List.
 ## Author: shaynec777
-## Version: 0.10.18
+## Version: 0.10.33
 ## SavedVariables: ClassicCommunicationsDB
 
 Core.lua
+Interface.lua
 RaceThanks.lua
+CharacterMessages.lua
 ClassicCompat.lua
 BuffThanks.lua
 ExtendedIgnore.lua
@@ -16,5 +18,10 @@ WhisperConversations.lua
 FilterChat.lua
 FilterGuild.lua
 FriendsList.lua
+ChatManagement.lua
+SpamFilter.lua
+InviteControl.lua
+Minimap.lua
 Settings.lua
 ChatAccess.lua
+SuiteAltDeletion.lua

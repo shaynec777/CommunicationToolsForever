@@ -1,3 +1,84 @@
+# 0.10.33 — December 15, 2026 (local test build)
+
+- Include Classic or Forever in the minimap launcher tooltip title.
+- Keep existing addon folder, TOC and SavedVariables identifiers; no settings migration required.
+
+# 0.10.32 — December 15, 2026 (local test build)
+
+- Pair Classic Era and Forever versions at 0.10.32.
+- Classic: saved Buff Thanks trace and outgoing confirmation tracking, preserving realm-qualified identities and combat-log detection.
+- Classic: normalize preserved member exceptions and muted-character records using Classic identity rules.
+- Forever: version alignment only; gameplay unchanged from 0.10.31.
+
+# 0.10.29 - December 3, 2026
+
+- Add Invite Control to the main header, with independent Reject guild invites and Reject party invites switches, both off by default.
+- Provide separate editable 1-255-byte auto-whisper replies, optional per invite type, with Save/Cancel. Enabled rejection applies to all inviters, including friends.
+- Limit replies to once per inviter per minute and ten per ten seconds; decline actions do not send group/guild chat or alter existing memberships.
+- Use the native decline actions and dismiss the matching invite UI only after an action request succeeds. Missing/blocked actions leave the normal dialog available.
+
+# 0.10.28 - December 2, 2026
+
+- Delete a single whisper conversation with one click on Remove beside its tab, without a confirmation dialog.
+- Add the same Remove action to detached conversation windows. Remove deletes only that conversation's history and draft; Close retains history.
+- Keep confirmation for clearing all saved conversations, along with existing scope, combat and unrelated-data behavior.
+
+# 0.10.27 - December 2, 2026
+
+- Add Filter Chat > Keep leading and trailing spaces in new terms, off by default. Preserve the exact spaces when enabled, including after reload.
+- Show terms inside display-only brackets so leading/trailing spaces are visible. Keep existing entries unchanged when switching the option, and remove entries by their exact saved text.
+- Reject whitespace-only entries and retain literal case-insensitive matching and existing chat scopes.
+
+# 0.10.25 - November 30, 2026
+
+- Fix inline dropdown selection inside scrolling settings pages by hosting the anchored popup outside the scroll child, retaining parent-close, outside-click and Escape dismissal.
+- Add opt-in broad guild-ad matching for any message containing a <Guild Name> tag.
+- Add opt-in broad crafting-ad matching for profession links and bracketed profession listings such as [Enchanting] or [Alchemy: Transmute: Arcanite]. Ordinary item links and unbracketed profession mentions do not match this rule.
+- Broad rules require their ad category to be enabled and follow the same selected chat scopes. Existing phrases, switches and settings are preserved.
+
+# 0.10.24 - November 30, 2026
+
+- Align minimap launcher placement with the installed LibDBIcon reference: per-axis raw minimap half-size plus radius 5 by default, or an available public LibDBIcon radius.
+- Match round, square and all mixed-shape quadrant curves, including the reference corner inset and center anchors. Launcher artwork remains independent.
+- Use the reference raw cursor angle after effective-scale conversion during drag; retain saved angles, frameless branding, visibility and shape preferences.
+
+# 0.10.23 - November 30, 2026
+
+- Add Chat Management beside the main menu's minimap settings, with searchable chat-type and channel visibility switches.
+- Keep channel membership independent: join or leave public/custom channels directly, and remember channel names per character and ruleset/faction so they remain available to rejoin.
+- Add a Spam Filter page with independent opt-in Guild ads and Crafting ads switches, editable phrase lists, and chat-scope choices (public channels by default).
+- Preserve existing chat-tab settings, keyword/guild filters, whisper histories, and SavedVariables. Spam filtering also follows the existing whisper-popup and name-alert exclusion path.
+- Keep menus independent when multiple inline dropdowns are present.
+
+# 0.10.22 - November 30, 2026
+
+- Match CraftingTools' compact frameless minimap launcher: 30x30 hit footprint, 20x20 branded icon, no decorative border, ring or background in either shape.
+- Keep Square as default and Round as an icon/highlight crop where masks are supported. Preserve visibility and saved ring positions.
+- Explicitly enable mouse input/movement and ordinary left-button dragging. Track cursor movement from mouse-down as a fallback, save final position on release, and suppress opening after drag.
+- Standardize Show minimap button followed by Minimap button shape with a 24px dark inline dropdown, anchored Square/Round radio menu, gold hover, selection-to-close and outside/Escape dismissal. No separate modal or cycling button.
+- Retain combat guards, scale-aware positioning and normal click-to-open behavior.
+
+# 0.10.21 - November 30, 2026
+
+- Add a branded minimap launcher to both editions, opening the normal CommunicationTools main menu.
+- Add persistent Show minimap button and Square/Round radio settings on the main header's Minimap button page. Square is the default; new launchers start hidden.
+- Save ring position while dragging, preserve existing visibility/position fields, and keep launcher artwork independent of minimap shape.
+- Use square artwork/hit bounds or round artwork with masking when available and corner-click rejection. Pause click/drag during combat; no new dependency.
+
+# 0.10.20 - November 29, 2026
+
+- Align both editions with the shared native WoW UI: dark panels, gold headings, secondary versions, header Back navigation, 24-pixel native actions and consistent tooltips/selection states.
+- Use radio controls for mutually exclusive channel, matching, DND, conversation mode and history-limit choices; add Save/Cancel to staged message, DND and ignore-reply edits.
+- Add literal Search to saved-character, friend, guild, conversation and reusable entry lists. Searching does not change saved data.
+- Replace second-click destructive actions with named Cancel/confirm dialogs for saved-alts, friends, conversations, bulk clears and roster replacements/removals. Keep the current-alt, scope and stale-record safeguards.
+- Retain chat access, race presets, drag/resize, scanning, secure/combat behavior and existing data boundaries. Add a visible Clear action for pending thanks while keeping its existing right-click shortcut.
+
+# 0.10.19 - November 29, 2026
+
+- Add Buff Thanks > Saved characters to browse per-character message profiles in the current scope and delete inactive profiles with a second confirmation click.
+- Keep current-character data, other scopes, shared preferences, whisper histories and guild records intact. A future login creates a fresh message profile for a removed character.
+- Record the active character name for easier identification; older profiles show a GUID until that toon next logs in.
+
 # 0.10.18 - November 25, 2026
 
 - Add four race-themed Buff Thanks messages for 27 recognized races, including Night Elf and High Order Skyborne. New profiles choose their race automatically; Restore defaults reloads that race set. Existing customized messages remain intact.
