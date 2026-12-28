@@ -189,7 +189,7 @@ function module:Initialize()
         FC:OpenSettings()
     end)
     button:SetScript("OnEnter", function(self)
-        if GameTooltip then GameTooltip:SetOwner(self, "ANCHOR_LEFT"); GameTooltip:SetText("CommunicationTools"); GameTooltip:AddLine("Click: Settings | Drag: move", 1, 1, 1); GameTooltip:Show() end
+        if GameTooltip then GameTooltip:SetOwner(self, "ANCHOR_LEFT"); GameTooltip:SetText("CommunicationTools Forever"); GameTooltip:AddLine("Click: Settings | Drag: move", 1, 1, 1); GameTooltip:Show() end
     end)
     button:SetScript("OnLeave", function() if GameTooltip then GameTooltip:Hide() end end)
     button:RegisterEvent("PLAYER_REGEN_DISABLED"); button:RegisterEvent("PLAYER_REGEN_ENABLED"); button:RegisterEvent("PLAYER_ENTERING_WORLD")

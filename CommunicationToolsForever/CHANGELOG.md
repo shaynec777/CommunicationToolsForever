@@ -1,3 +1,15 @@
+# 0.10.33 — December 15, 2026 (local test build)
+
+- Include Classic or Forever in the minimap launcher tooltip title.
+- Keep existing addon folder, TOC and SavedVariables identifiers; no settings migration required.
+
+# 0.10.32 — December 15, 2026 (local test build)
+
+- Pair Classic Era and Forever versions at 0.10.32.
+- Classic: saved Buff Thanks trace and outgoing confirmation tracking, preserving realm-qualified identities and combat-log detection.
+- Classic: normalize preserved member exceptions and muted-character records using Classic identity rules.
+- Forever: version alignment only; gameplay unchanged from 0.10.31.
+
 # 0.10.31 - December 4, 2026
 
 - Recover known Fortitude/Prayer ranks after combat when incremental aura events were missing. Query only those known spell IDs, outside combat and only when the client explicitly reports unrestricted aura access.

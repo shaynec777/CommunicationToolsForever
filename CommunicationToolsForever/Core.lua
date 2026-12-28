@@ -1,5 +1,5 @@
 local addonName, FC = ...
-FC.version = "0.10.31"
+FC.version = "0.10.33"
 FC.buffThanksDiagnostics = {}
 local function traceClock()
     return type(date)=="function" and date("%Y-%m-%d %H:%M:%S") or tostring(GetTime())
@@ -452,7 +452,7 @@ function FC:SelectForeverContext(root)
                 and (not exclusionMarkers[field] or copiedExclusions) then root[field] = copy(value) end
         end
     end
-    -- Repair the 0.10.12-0.10.29 split-marker migration once. Only restore
+    -- Repair the 0.10.12-0.10.33 split-marker migration once. Only restore
     -- exclusions proven present in a preserved profile; never copy identity data.
     -- Later manual removals remain respected on subsequent logins.
     if not root.buffExclusionMarkerRepairV1 then
